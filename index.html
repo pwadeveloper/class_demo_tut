@@ -870,6 +870,20 @@ const DRAW = {
       doodles: c.dl(circ(38.5,11,3.6),c.D(2.2),.35,'opacity=".8"') + c.da(circ(39.2,10.4,1.1),c.D(2.4),.18),
     };
   },
+  // Chemistry — conical flask, half full, bubbles rising, “H₂O” and a benzene ring
+  flask(c){
+    const {o,id}=c;
+    const liquid='M15.8 26 L12.5 33 Q11 37 15 37 L33 37 Q37 37 35.5 33 L32.2 26 Z';
+    return {
+      defs:`<clipPath id="${id}F"><path d="${liquid}"/></clipPath>`,
+      outline: c.ln('M20.5 6 L20.5 16 L12.5 33 Q11 37 15 37 L33 37 Q37 37 35.5 33 L27.5 16 L27.5 6',0,.7)
+        + c.ln('M18.8 6 L29.2 6',.55,.15) + c.ln('M15.8 26 Q20 24.8 24 26 T32.2 26',.65,.2) + c.ln('M20.5 10.5 L22.6 10.5 M20.5 13.5 L22 13.5',.78,.14),
+      fill: c.ha(zigzag(11,25,37,37.5,o.step,9),.85,.65,`clip-path="url(#${id}F)"`),
+      action: c.act(circ(23.2,1.4,1.4)+' '+circ(26.4,-2.6,1)+' '+circ(23.6,-6,.75),1.5,.75),
+      doodles: c.dl('M31.5 8 L31.5 13.5 M35.2 8 L35.2 13.5 M31.5 10.75 L35.2 10.75 M36.4 12.2 Q37.2 11.3 37.9 12.2 Q37.9 13 36.3 14.1 L38.1 14.1 M43.8 10.75 A2.5 2.75 0 1 1 38.8 10.75 A2.5 2.75 0 1 1 43.8 10.75',c.D(2.2),.35,'opacity=".8"')
+        + c.da('M40 23.5 L42.4 24.9 L42.4 27.7 L40 29.1 L37.6 27.7 L37.6 24.9 Z',c.D(2.4),.18),
+    };
+  },
 };
 
 // Per-subject accent and aria label. Keys are the app's existing icon names.
@@ -877,6 +891,7 @@ const SUBJECT = {
   compass:{accent:'#e2457a', label:'a compass drawing an arc'},
   pen:    {accent:'#4fb0ec', label:'a fountain pen nib writing'},
   leaf:   {accent:'#74c66a', label:'a DNA double helix'},
+  flask:  {accent:'#f2b23a', label:'a conical flask of bubbling liquid'},
 };
 
 let uid=0;
@@ -933,6 +948,8 @@ const GHOST = {
        <path d="M64 87 q2 -3 4 0 t4 0 t4 0 m3 -3 v5 m3 -5 q3 0 3 2.5 t-3 2.5"/>`,
   leaf:`<path d="M10 12 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M13 12 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M22 12 h5 m-2 -2 l2 2 l-2 2"/>
         <path d="M70 84 v6 m3 -6 l3 6 l3 -6 M84 84 q-3 0 -3 3 t3 3 M88 84 v6 h3"/>`,
+  flask:`<path d="M10 9 l3 -1.7 l3 1.7 v3.4 l-3 1.7 l-3 -1.7 Z  M20 11 h3 m-1.5 -1.5 v3 M26 9 v4 m2.5 -4 v4 m-2.5 -2 h2.5"/>
+         <path d="M68 87 h6 m-2 -2 l2 2 l-2 2 M80 85 q-2.5 0 -2.5 2.5 t2.5 2.5 M85 87.5 a2.5 2.5 0 1 0 .1 0"/>`,
 };
 GHOST.maths = GHOST.compass;
 function board(ghost='compass'){
