@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — chalk Maths inside the real app</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{display:flex;flex-direction:column;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:#1b1a22;background:#f6f6f8}
+  .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #e6e5ea;background:#fff;flex-wrap:wrap}
+  .bar b{margin-right:6px}
+  .bar button{font:inherit;padding:6px 12px;border-radius:9px;border:1px solid #d6d5dc;background:#fff;cursor:pointer}
+  .bar button:hover{background:#f1f0f4}
+  .bar small{color:#77757f;margin-left:auto}
+  iframe{flex:1;border:0;width:100%}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Chalk Maths — preview</b>
+  <button id="go-subjects">Subjects page</button>
+  <button id="go-header">Maths header</button>
+  <button id="go-picker">New lesson picker</button>
+  <button id="go-replay">Replay</button>
+  <small>Runs the real app with the chalk Maths drawing swapped in. index.html is not changed.</small>
+</div>
+<iframe id="app" src="../index.html" title="Class Planner with chalk Maths"></iframe>
+
+<script src="chalk-spot.js?v=3"></script>
+<script>
+const frame = document.getElementById('app');
+
+// Styles that only exist to fit the chalk board into the app's existing tiles
+const FIT_CSS = `
+  /* Board fills whichever tile holds a chalk spot */
+  .spot-wrap:has(.ck-spot), .sp-tile:has(.ck-spot){position:relative;overflow:hidden;isolation:isolate;background:var(--ck-board)}
+  .sp-tile .ck-board{width:100%;height:100%}
+  /* Picker: keep the 2px border transparent over white so the selected ring reads */
+  .sp-tile:has(.ck-spot){background-clip:padding-box}
+  .sp-tile:has(.ck-spot):hover{background-color:#2b3035}
+  /* Selected: ink ring + 2px white gap + board, matching how the other tiles show selection */
+  .sp-tile.sel:has(.ck-spot){border-color:var(--ink);padding:2px;
+    background:linear-gradient(var(--ck-board),var(--ck-board)) content-box,#fff}
+  .sp-tile.sel .ck-board{inset:2px;width:auto;height:auto;clip-path:inset(0 round 8px)}
+`;
+
+function install(){
+  const win = frame.contentWindow, doc = frame.contentDocument;
+  if (!win || !win.spot || win.__chalk) return;
+  win.__chalk = true;
+
+  const style = doc.createElement('style'); style.textContent = ChalkSpot.CSS + FIT_CSS; doc.head.appendChild(style);
+  doc.body.insertAdjacentHTML('afterbegin', ChalkSpot.DEFS);
+
+  // Swap Mathematics' spot; everything else keeps the original drawing
+  const original = win.spot;
+  win.spot = function(icon, size=46){
+    if (icon !== 'compass') return original(icon, size);
+    // Drawing sized like the other subjects' art, centred with breathing room.
+    // Subjects cards show the full drawing (with arc); header and picker drop the arc.
+    const opts = size === 46 ? {px:64, art:40, arc:true}     // Subjects cards, 64px tile
+               : size === 58 ? {px:64, art:32, arc:false}    // Maths header, 64px tile
+               :               {px:32, art:22, arc:false};   // New lesson picker, 44px tile
+    return ChalkSpot.board('maths') + ChalkSpot.compass(opts.px, opts);
+  };
+
+  // Animate: draw on appear (cards + header), redraw on hover. The picker stays still.
+  const animatable = svg => !svg.closest('.sp-tile');
+  const running = svg => svg.getAnimations({subtree:true}).some(a => a.playState === 'running');
+  new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    const spots = n.matches?.('.ck-spot') ? [n] : [...n.querySelectorAll?.('.ck-spot') || []];
+    spots.filter(animatable).forEach(ChalkSpot.play);
+  }))).observe(doc.body, {childList:true, subtree:true});
+  doc.addEventListener('mouseover', e => {
+    const host = e.target.closest?.('.subj-card, .subj-head');
+    const svg = host?.querySelector('.ck-spot');
+    if (svg && !running(svg) && !host.contains(e.relatedTarget)) ChalkSpot.play(svg);
+  });
+
+  // Re-render whatever is on screen so the swap takes effect
+  try { win.refreshViews(); } catch(e) {}
+}
+frame.addEventListener('load', install);
+
+const app = () => frame.contentWindow;
+const $a = id => frame.contentDocument.getElementById(id);
+function closeModal(){ $a('scrim')?.classList.remove('open'); }
+document.getElementById('go-subjects').onclick = () => {
+  closeModal(); app().setPage('subjects');
+  if ($a('subjBack')?.style.display !== 'none') $a('subjBack').click();
+  else app().renderSubjectsGallery();
+};
+document.getElementById('go-header').onclick = () => { closeModal(); app().setPage('subjects'); app().renderSubjectDetail('sub_math'); };
+document.getElementById('go-picker').onclick = () => {
+  const s = new Date(); s.setMinutes(0,0,0); s.setHours(10);
+  app().openLessonModal({mode:'create', date:s});
+};
+document.getElementById('go-replay').onclick = () =>
+  frame.contentDocument.querySelectorAll('.ck-spot').forEach(svg => { if (!svg.closest('.sp-tile')) ChalkSpot.play(svg); });
+</script>
+</body>
+</html>
