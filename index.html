@@ -841,11 +841,24 @@ const DRAW = {
 
 
 
+  // English — fountain pen nib writing a line, “Aa” and a quote mark
+  pen(c){
+    const {o,id}=c, body='M20 6 L28 6 L29 16 Q28.6 22.5 24 35 Q19.4 22.5 19 16 Z', rot='transform="rotate(35 24 21)"';
+    return {
+      defs:`<clipPath id="${id}N"><path d="${body}"/></clipPath>`,
+      outline:`<g ${rot}>` + c.ln(body,0,.6) + c.ln('M19.5 10.5 L28.5 10.5',.45,.15) + c.ln('M24 35 L24 23',.6,.15) + c.ln(circ(24,20.5,1.5),.7,.2) + `</g>`,
+      fill:`<g ${rot}>` + c.ha(zigzag(18.5,11.4,29.5,35,o.step,5,true),.85,.6,`clip-path="url(#${id}N)"`) + `</g>`,
+      action: c.act('M16 32.5 C18 37 20.5 37 22 33.5 S26 30 28 34 S32.5 37.5 34 33.5 S37.5 31 39.5 34',1.5,.75),
+      doodles: c.dl('M9 15 L11.6 8.4 L14.2 15 M10.1 12.6 L13.1 12.6 M19.2 12.2 Q17.4 10.6 16.2 12.3 Q15.2 14.4 16.9 15 Q18.4 15.3 19.2 13.6 M19.2 11.6 L19.4 15.1',c.D(2.2),.35,'opacity=".8"')
+        + c.da('M36.6 20.8 Q37.6 21.6 36.6 23.4 M39 20.8 Q40 21.6 39 23.4',c.D(2.4),.18),
+    };
+  },
 };
 
 // Per-subject accent and aria label. Keys are the app's existing icon names.
 const SUBJECT = {
   compass:{accent:'#e2457a', label:'a compass drawing an arc'},
+  pen:    {accent:'#4fb0ec', label:'a fountain pen nib writing'},
 };
 
 let uid=0;
@@ -898,6 +911,8 @@ function draw(icon, px=64, opts={}){
 const GHOST = {
   compass:`<path d="M8 10 l3 4 m0 -4 l-3 4  M14 9.5 q1.2 -1 2 .2 q-.3 1 -2 2.4 h2.4  M20 12 h3 m-1.5 -1.5 v3  M26 11 h3 m-3 1.6 h3"/>
          <path d="M70 88 q2 -3 4 0 q-2 3 -4 0 m6 -2 v4 m3 -2 h4 m-2 -2 v4 M88 86 q2 -2 3 1 q-1 3 -3 2"/>`,
+  pen:`<path d="M8 12 q2 -4 4 0 q2 4 4 0 q2 -4 4 0 q2 4 4 0 M8 17 h12"/>
+       <path d="M64 87 q2 -3 4 0 t4 0 t4 0 m3 -3 v5 m3 -5 q3 0 3 2.5 t-3 2.5"/>`,
 };
 GHOST.maths = GHOST.compass;
 function board(ghost='compass'){
