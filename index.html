@@ -884,6 +884,19 @@ const DRAW = {
         + c.da('M40 23.5 L42.4 24.9 L42.4 27.7 L40 29.1 L37.6 27.7 L37.6 24.9 Z',c.D(2.4),.18),
     };
   },
+  // Physics — atom with a moving electron, a wave and a lightning bolt
+  atom(c){
+    const {o,id}=c, orbit='M9 24 A15 5.8 0 1 0 39 24 A15 5.8 0 1 0 9 24';
+    return {
+      defs:`<clipPath id="${id}A"><circle cx="24" cy="24" r="3.6"/></clipPath>`,
+      outline: c.ln(orbit,0,.55) + c.ln(orbit,.15,.55,'transform="rotate(60 24 24)"') + c.ln(orbit,.3,.55,'transform="rotate(120 24 24)"')
+        + c.ln(circ(24,24,3.6),.6,.25),
+      fill: c.ha(zigzag(20,20,28,28,o.step*.8,4),.85,.5,`clip-path="url(#${id}A)"`),
+      action: c.act('M10.2 21.2 A15 5.8 0 0 1 33 19.4 M36.2 20.6 m-1.3 0 a1.3 1.3 0 1 0 2.6 0 a1.3 1.3 0 1 0 -2.6 0',1.5,.75),
+      doodles: c.dl('M32.5 6.5 Q34 3.5 35.5 6.5 T38.5 6.5 T41.5 6.5',c.D(2.2),.35,'opacity=".8"')
+        + c.da('M43 11 L40.6 15.6 L43.4 15.6 L41 20.2',c.D(2.4),.18),
+    };
+  },
 };
 
 // Per-subject accent and aria label. Keys are the app's existing icon names.
@@ -892,6 +905,7 @@ const SUBJECT = {
   pen:    {accent:'#4fb0ec', label:'a fountain pen nib writing'},
   leaf:   {accent:'#74c66a', label:'a DNA double helix'},
   flask:  {accent:'#f2b23a', label:'a conical flask of bubbling liquid'},
+  atom:   {accent:'#9d80f2', label:'an atom'},
 };
 
 let uid=0;
@@ -950,6 +964,8 @@ const GHOST = {
         <path d="M70 84 v6 m3 -6 l3 6 l3 -6 M84 84 q-3 0 -3 3 t3 3 M88 84 v6 h3"/>`,
   flask:`<path d="M10 9 l3 -1.7 l3 1.7 v3.4 l-3 1.7 l-3 -1.7 Z  M20 11 h3 m-1.5 -1.5 v3 M26 9 v4 m2.5 -4 v4 m-2.5 -2 h2.5"/>
          <path d="M68 87 h6 m-2 -2 l2 2 l-2 2 M80 85 q-2.5 0 -2.5 2.5 t2.5 2.5 M85 87.5 a2.5 2.5 0 1 0 .1 0"/>`,
+  atom:`<path d="M8 9 v6 M8 9 h3 M8 12 h2 M14 11 h3 M14 13 h3 M20 15 v-4 q1.5 -1 3 0 v4 m0 -4 q1.5 -1 3 0 v4 M30 11 l1.6 4 l1.6 -4"/>
+        <path d="M66 87 q2 -3 4 0 t4 0 t4 0 t4 0 M86 84 v6"/>`,
 };
 GHOST.maths = GHOST.compass;
 function board(ghost='compass'){
