@@ -897,6 +897,21 @@ const DRAW = {
         + c.da('M43 11 L40.6 15.6 L43.4 15.6 L41 20.2',c.D(2.4),.18),
     };
   },
+  // History — scroll with writing, a wax seal, “BC” and an hourglass (icon key stays 'column')
+  column(c){
+    const {o,id}=c;
+    const roll=y=>`M14 ${y} L32 ${y} Q35 ${y} 35 ${y+2.5} Q35 ${y+5} 32 ${y+5} L14 ${y+5} Q11 ${y+5} 11 ${y+2.5} Q11 ${y} 14 ${y} Z`;
+    const rot='transform="rotate(-8 23 22)"';
+    return {
+      defs:`<clipPath id="${id}S"><path d="${roll(6)}"/><path d="${roll(33)}"/></clipPath>`,
+      outline:`<g ${rot}>` + c.ln(roll(6),0,.4) + c.ln('M14 11 L14 33 M32 11 L32 33',.25,.35) + c.ln(roll(33),.4,.4)
+        + c.ln('M14 6 Q16.4 8.5 14 11 M14 33 Q16.4 35.5 14 38',.62,.15) + c.ln('M17.5 16 L28.5 16 M17.5 20 L26.5 20 M17.5 24 L28.5 24 M17.5 28 L24.5 28',.7,.3,'opacity=".75"') + `</g>`,
+      fill:`<g ${rot}>` + c.ha(zigzag(11,6,35,11,o.step,6),.85,.3,`clip-path="url(#${id}S)"`) + c.ha(zigzag(11,33,35,38,o.step,8),1.1,.3,`clip-path="url(#${id}S)"`) + `</g>`,
+      action: c.act(circ(30.6,40,2.7)+' M29.3 42.6 L28.7 45.4 M31.9 42.6 L32.5 45.4',1.5,.75),
+      doodles: c.dl('M37.5 8.5 L37.5 14.5 M37.5 8.5 L39 8.5 Q40.8 8.5 40.8 10 Q40.8 11.5 39 11.5 L37.5 11.5 M39 11.5 L39.3 11.5 Q41.3 11.5 41.3 13 Q41.3 14.5 39.3 14.5 L37.5 14.5 M46 9.3 Q45 8.3 43.8 8.5 Q42 9 42 11.5 Q42 14 43.8 14.5 Q45 14.7 46 13.7',c.D(2.2),.35,'opacity=".8"')
+        + c.da('M38.5 21 L42.5 21 L38.5 27 L42.5 27 Z',c.D(2.4),.18),
+    };
+  },
 };
 
 // Per-subject accent and aria label. Keys are the app's existing icon names.
@@ -906,6 +921,7 @@ const SUBJECT = {
   leaf:   {accent:'#74c66a', label:'a DNA double helix'},
   flask:  {accent:'#f2b23a', label:'a conical flask of bubbling liquid'},
   atom:   {accent:'#9d80f2', label:'an atom'},
+  column: {accent:'#e8733f', label:'a scroll'},
 };
 
 let uid=0;
@@ -966,6 +982,8 @@ const GHOST = {
          <path d="M68 87 h6 m-2 -2 l2 2 l-2 2 M80 85 q-2.5 0 -2.5 2.5 t2.5 2.5 M85 87.5 a2.5 2.5 0 1 0 .1 0"/>`,
   atom:`<path d="M8 9 v6 M8 9 h3 M8 12 h2 M14 11 h3 M14 13 h3 M20 15 v-4 q1.5 -1 3 0 v4 m0 -4 q1.5 -1 3 0 v4 M30 11 l1.6 4 l1.6 -4"/>
         <path d="M66 87 q2 -3 4 0 t4 0 t4 0 t4 0 M86 84 v6"/>`,
+  column:`<path d="M8 12 h20 M10 10 v4 M17 10 v4 M24 10 v4"/>
+          <path d="M70 84 v6 m0 -6 h2 q2 0 2 1.5 t-2 1.5 h-2 m2 0 q2.3 0 2.3 1.5 t-2.3 1.5 h-2 M82 84.5 q-3 -1 -3 2.5 t3 2.5"/>`,
 };
 GHOST.maths = GHOST.compass;
 function board(ghost='compass'){
