@@ -807,7 +807,7 @@ const LOD = {
   xs:{ref:.73,  ln:2.6,  ac:1.9, arc:3.1, doodle:0,   legW:2.5,  step:3.2, reach:3.8, ghost:false, filter:'ck-chalk-sm', doodles:false},
 };
 const lodFor = art => art>=100 ? 'lg' : art>=28 ? 'md' : 'xs';
-const DURATION = 1.8;
+const DURATION = 1.5;
 
 /* Timeline (seconds before scaling to DURATION): outline 0–.9 · hatching .85–1.5 ·
    action stroke 1.5–2.25 (Subjects cards only) · doodles 2.2–2.6 (pulled forward when there's no action). */
@@ -973,9 +973,11 @@ function draw(icon, px=64, opts={}){
     const p=make(c);
     const act = withAction ? p.action : '', dood = o.doodles ? p.doodles : '';
     if (measuring) return {inner:p.outline+act+dood, pad:Math.max(o.ln, withAction?o.arc:0)/2+.5};
+    // Length = the last stroke actually drawn (the card-only action is built even when left out, so don't use `end`).
+    let last=0; for(const m of (p.outline+(p.fill||'')+act+dood).matchAll(/--at:([\d.-]+);--t:([\d.]+)/g)) last=Math.max(last,+m[1]+ +m[2]);
     let ghost='';
     if (o.ghost){ lag=.08; ghost=`<g transform="translate(.35 .28)" opacity=".45">${make(c).outline}</g>`; lag=0; }
-    return {end, body:`<defs>${p.defs||''}</defs>
+    return {end:last, body:`<defs>${p.defs||''}</defs>
       <g filter="url(#${o.filter})">${p.outline}${ghost}${p.fill||''}${act}${dood}</g>`};
   };
   const fit=k=>{ const m=build(k,true); return bounds(`${icon}|${lodKey}|${withAction}|${f(k)}`, m.inner, m.pad); };
@@ -983,7 +985,7 @@ function draw(icon, px=64, opts={}){
   k=Math.round(k*20)/20; b=fit(k);
   const scale=art/Math.max(b.w,b.h), side=px/scale, cx=b.x+b.w/2, cy=b.y+b.h/2;
   const {end, body}=build(k,false), meta=SUBJECT[icon]||{};
-  return `<svg class="ck-spot" viewBox="${f(cx-side/2)} ${f(cy-side/2)} ${f(side)} ${f(side)}" width="${px}" height="${px}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chalk drawing of ${meta.label||icon}" style="--ck-accent:${meta.accent};--k:${f(DURATION/end)}">${body}</svg>`;
+  return `<svg class="ck-spot" viewBox="${f(cx-side/2)} ${f(cy-side/2)} ${f(side)} ${f(side)}" width="${px}" height="${px}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chalk drawing of ${meta.label||icon}" style="--ck-accent:${meta.accent};--k:${(DURATION/end).toFixed(4)}">${body}</svg>`;
 }
 
 /* Chalkboard surface, with faint subject-specific ghost writing. */
