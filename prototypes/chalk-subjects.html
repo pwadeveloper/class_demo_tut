@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalk subjects — review sheet</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:#1b1a22;background:#f6f6f8}
+  .bar{display:flex;gap:8px;align-items:center;margin-bottom:18px}
+  .bar b{font-size:15px;margin-right:8px}
+  .bar button{font:inherit;padding:6px 12px;border-radius:9px;border:1px solid #d6d5dc;background:#fff;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid #e6e5ea;border-radius:17px;padding:16px;display:flex;gap:16px;align-items:center}
+  .big{width:200px;height:200px;border-radius:36px;flex-shrink:0}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:10px;align-items:center}
+  .tile{position:relative;overflow:hidden;isolation:isolate;background:var(--ck-board);display:grid;place-items:center}
+  .t64{width:64px;height:64px;border-radius:15px}
+  .t44{width:44px;height:44px;border-radius:12px}
+  .name{font-weight:620;font-size:15px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  small{color:#77757f}
+</style>
+</head>
+<body>
+<div class="bar"><b>Chalk subjects</b><button id="replay">Replay</button><button id="finish">Show end frame</button>
+  <small>Large · Subjects card (with action) · header · picker</small></div>
+<div class="grid" id="grid"></div>
+<script src="chalk-spot.js?v=7"></script>
+<script>
+document.head.insertAdjacentHTML('beforeend', `<style>${ChalkSpot.CSS}</style>`);
+document.body.insertAdjacentHTML('afterbegin', ChalkSpot.DEFS);
+const NAMES={compass:'Mathematics',pen:'English',leaf:'Biology',flask:'Chemistry',atom:'Physics',column:'History',globe:'Geography'};
+const tile=(cls,icon,svg)=>`<div class="tile ${cls}">${ChalkSpot.board(icon)}${svg}</div>`;
+document.getElementById('grid').innerHTML=Object.keys(NAMES).map(k=>`
+  <div class="card">
+    ${tile('big',k,ChalkSpot.draw(k,200,{art:150,action:true}))}
+    <div class="col">
+      <div class="name"><span class="sw" style="background:${ChalkSpot.SUBJECT[k].accent}"></span>${NAMES[k]}</div>
+      <div class="row">${tile('t64',k,ChalkSpot.draw(k,64,{art:40,action:true}))}${tile('t64',k,ChalkSpot.draw(k,64,{art:32,action:false}))}</div>
+      <div class="row">${tile('t44',k,ChalkSpot.draw(k,32,{art:22,action:false}))}<small>card · header · picker</small></div>
+    </div>
+  </div>`).join('');
+const all=()=>document.querySelectorAll('.ck-spot');
+const replay=()=>all().forEach(ChalkSpot.play);
+document.getElementById('replay').onclick=replay;
+document.getElementById('finish').onclick=()=>document.getAnimations().forEach(a=>a.finish());
+replay();
+</script>
+</body>
+</html>
