@@ -93,7 +93,7 @@
   /* Modal */
   .scrim{position:fixed;inset:0;background:rgba(23,22,31,.36);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
   .scrim.open{display:flex}
-  .modal{background:var(--card);border-radius:18px;width:100%;max-width:430px;box-shadow:0 24px 60px rgba(23,22,31,.3);overflow:hidden;animation:pop .16s ease-out}
+  .modal{background:var(--card);border-radius:18px;width:100%;max-width:430px;max-height:calc(100dvh - 40px);box-shadow:0 24px 60px rgba(23,22,31,.3);overflow:hidden auto;animation:pop .16s ease-out}
   @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
   .modal-head{padding:20px 22px 0}
   .modal-head h2{font-size:16px;font-weight:650;letter-spacing:-.2px}
@@ -173,7 +173,7 @@
   .ed-toolbar svg{width:16px;height:16px;stroke-width:1.9}
   .ed-scroll{flex:1;overflow-y:auto;padding:46px 22px 120px}
   .ed-canvas{max-width:720px;margin:0 auto}
-  .ed-title{width:100%;border:none;background:none;font-size:38px;font-weight:700;letter-spacing:-.8px;color:var(--ink);font-family:inherit;line-height:1.15;margin-bottom:6px}
+  .ed-title{display:block;resize:none;overflow:hidden;width:100%;border:none;background:none;font-size:38px;font-weight:700;letter-spacing:-.8px;color:var(--ink);font-family:inherit;line-height:1.15;margin-bottom:6px}
   .ed-title:focus{outline:none}
   .ed-title::placeholder{color:var(--faint)}
   .ed-subline{font-size:13px;color:var(--muted);margin-bottom:26px}
@@ -246,6 +246,107 @@
   /* Selected picker tile: ink ring + 2px white gap + board, like the other tiles' selection */
   .sp-tile.sel:has(.ck-spot){border-color:var(--ink);padding:2px;background:linear-gradient(var(--ck-board),var(--ck-board)) content-box,#fff}
   .sp-tile.sel .ck-board{inset:2px;width:auto;height:auto;clip-path:inset(0 round 8px)}
+
+  /* ===================== RESPONSIVE ===================== */
+  .day-list,.dots,.move-date,.pr-close .touch{display:none}
+
+  /* Touch screens can't drag lessons or press Esc: offer a date field and a plain Exit */
+  @media (max-width:700px),(hover:none){
+    .move-date{display:block}
+    .pr-close .touch{display:inline}
+    .pr-close .kbd{display:none}
+    #calPage .hint{display:none}   /* "drag a lesson" doesn't apply to touch */
+    .field input,.field select{font-size:16px;min-width:0}   /* under 16px, iOS zooms in on focus */
+  }
+
+  /* Tablet: calendar title on its own line so every control fits beside the sidebar */
+  @media (max-width:1100px){
+    #calPage .topbar{flex-wrap:wrap;align-items:center;gap:14px 10px}
+    #calPage .title-wrap{flex:1 1 100%}
+    #calPage .topbar .spacer{display:none}
+    #calPage .nav-btns{margin-right:auto}
+  }
+  @media (max-width:900px){
+    #exportBtn{width:36px;height:36px;padding:0;justify-content:center}
+    #exportBtn span{display:none}
+  }
+
+  /* Phone: bottom tab bar, compact month with the chosen day's lessons underneath */
+  @media (max-width:700px){
+    .app{flex-direction:column-reverse;height:100dvh}
+    .main{min-height:0}
+    .sidebar{width:100%;border-right:none;border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+    .brand,.side-foot{display:none}
+    .nav{flex-direction:row;gap:4px;margin:0}
+    .nav-item{position:relative;flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:4px;min-height:52px;padding:7px 2px 6px;font-size:11px;line-height:1.2}
+    .nav-item svg{width:20px;height:20px}
+    .nav-item .tag{position:absolute;top:4px;left:calc(50% + 11px);margin:0;font-size:7.5px;line-height:1;letter-spacing:0;padding:2px 3px}
+
+    .topbar{padding:18px 16px 14px}
+    .topbar .title-wrap h1{font-size:24px;line-height:1.1}
+    #calPage .topbar{gap:12px 8px}
+    #calPage .title-wrap{flex:1 1 0;min-width:0}
+    #calPage .nav-btns{margin:0}
+    #viewSeg{order:1;flex:1}
+    #viewSeg button{flex:1;padding:9px 8px}
+    #exportBtn{order:2}
+    #addBtn{order:3}
+    .icon-btn,#exportBtn{width:40px;height:40px;flex-shrink:0}
+    .btn-today,#addBtn{min-height:40px}
+    /* pushes the view switch and buttons onto a second row */
+    #calPage .topbar::after{content:"";order:0;flex:0 0 100%;margin-top:-12px}
+    #subjPage .topbar{flex-direction:column-reverse;align-items:flex-start;gap:14px}
+    #subjPage .topbar .spacer{display:none}
+    /* inside a subject, the drawing's header already carries the name */
+    #subjPage .topbar:has(#subjBack:not([style*="none"])) .title-wrap{display:none}
+    .cal-wrap{padding:2px 16px 24px}
+
+    .weekdays{gap:4px;margin-bottom:6px;padding:0}
+    .weekdays div{font-size:10px;letter-spacing:.2px;text-align:center;padding:0}
+    .grid,.grid.week{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:48px;min-height:0}
+    .tile{padding:9px 0 0;border-radius:12px;gap:6px;align-items:center}
+    .tile .lessons,.tile .day-add,.tile .day-dot{display:none}
+    .dots{display:flex;gap:3px;height:6px}
+    .dots i{width:6px;height:6px;border-radius:50%}
+    .tile.sel,.tile.sel:hover{background:var(--ink);border-color:var(--ink)}
+    .tile.sel .day-num{color:#fff}
+
+    .day-list{display:block;margin-top:22px}
+    .dl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .dl-head h2{font-size:15px;font-weight:650;letter-spacing:-.2px}
+    .dl-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+    .dl-row .sp-tile{flex-shrink:0;pointer-events:none}
+    .dl-main{flex:1;min-width:0}
+    .dl-title{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dl-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+    .dl-empty{width:100%;font-family:inherit;font-size:13.5px;color:var(--muted);background:none;border:1.5px dashed var(--faint);border-radius:15px;padding:20px;cursor:pointer}
+
+    .subj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .subj-card{padding:14px;gap:12px}
+    .subj-head{margin-bottom:12px}
+    .note-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:14px 4px;border-radius:0}
+    .nr-date{width:auto}
+    .nr-main{grid-column:1}
+    .nr-go{grid-column:2;grid-row:1 / span 2}
+
+    .scrim{padding:16px}
+    .modal{max-height:calc(100dvh - 32px)}
+    .time-row .field{min-width:0}
+
+    .ed-bar{padding:10px 12px;gap:8px}
+    .ed-back{font-size:0;padding:0;width:40px;height:40px;justify-content:center;flex-shrink:0}
+    .ed-back svg{width:20px;height:20px}
+    .ed-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    #edPresent{flex-shrink:0;min-height:40px}
+    .ed-toolbar{padding:6px 8px;gap:0;flex-wrap:nowrap}
+    .ed-toolbar button{flex:1 1 0;min-width:0;height:40px;padding:0;white-space:nowrap}
+    .ed-toolbar .tb-sep{margin:0 2px}
+    .ed-scroll{padding:28px 18px 100px}
+    .ed-title{font-size:30px}
+    .pr-nav{width:48px;height:48px}
+    .pill{bottom:calc(76px + env(safe-area-inset-bottom));white-space:nowrap}
+  }
+  @media (hover:none){.subj-card:hover{transform:none;box-shadow:none;border-color:var(--line)}}
 </style>
 </head>
 <body>
@@ -255,8 +356,8 @@
     <nav class="nav">
       <button class="nav-item active" id="navCal" data-page="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
       <button class="nav-item" id="navSubj" data-page="subjects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Subjects</button>
-      <button class="nav-item soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Students <span class="tag">Soon</span></button>
-      <button class="nav-item soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Gradebook <span class="tag">Soon</span></button>
+      <button class="nav-item soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Students <span class="tag">Soon</span></button>
+      <button class="nav-item soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Gradebook <span class="tag">Soon</span></button>
     </nav>
     <div class="side-foot"></div>
   </aside>
@@ -269,13 +370,13 @@
       <div class="seg" id="viewSeg"><button data-view="month" class="on">Month</button><button data-view="week">Week</button></div>
       <div class="nav-btns">
         <button class="btn-today" id="todayBtn">Today</button>
-        <button class="icon-btn" id="prevBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button class="icon-btn" id="nextBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button class="icon-btn" id="prevBtn" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="icon-btn" id="nextBtn" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
-      <button class="btn btn-ghost" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Export</button>
+      <button class="btn btn-ghost" id="exportBtn" aria-label="Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export</span></button>
       <button class="btn btn-primary" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>New lesson</button>
     </header>
-    <div class="cal-wrap"><div class="weekdays" id="weekdays"></div><div class="grid" id="grid"></div></div>
+    <div class="cal-wrap"><div class="weekdays" id="weekdays"></div><div class="grid" id="grid"></div><div class="day-list" id="dayList"></div></div>
     </div><!-- /calPage -->
 
     <div id="subjPage" class="page" hidden>
@@ -355,7 +456,7 @@
   </div>
   <div class="ed-scroll">
     <div class="ed-canvas">
-      <input class="ed-title" id="edTitle" placeholder="Lesson title">
+      <textarea class="ed-title" id="edTitle" rows="1" placeholder="Lesson title"></textarea>
       <div class="ed-subline" id="edSub"></div>
       <div class="ed-body prose" id="edBody" contenteditable="true" data-ph="Start writing your lesson… use H2 headings to split it into slides, and the image button to drop in diagrams."></div>
     </div>
@@ -366,7 +467,7 @@
 <!-- Present / slides -->
 <div class="present" id="present">
   <div class="pr-progress" id="prProgress"></div>
-  <button class="pr-close" id="prClose">Esc to exit ✕</button>
+  <button class="pr-close" id="prClose"><span class="kbd">Esc to exit</span><span class="touch">Exit</span> ✕</button>
   <div class="pr-stage" id="prStage"></div>
   <div class="pr-foot">
     <button class="pr-nav" id="prPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -432,7 +533,8 @@ function escapeHtml(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt
 /* =========================================================================
    STATE + CALENDAR RENDER
    ========================================================================= */
-const state={view:'month',cursor:new Date(),page:'calendar'};
+const state={view:'month',cursor:new Date(),page:'calendar',day:new Date()};   // day: the chosen day on phones
+const phone=window.matchMedia('(max-width:700px)');
 const $=id=>document.getElementById(id);
 const scrim=$('scrim'),modal=$('modal'),pill=$('pill'),grid=$('grid'),weekdaysEl=$('weekdays');
 
@@ -465,8 +567,12 @@ function tileEl(date,inMonth){
   const add=document.createElement('div');add.className='day-add';add.textContent='+';add.title='Add lesson';
   head.append(left,add);t.appendChild(head);
   const ls=document.createElement('div');ls.className='lessons';lessonsOn(date).forEach(l=>ls.appendChild(chipEl(l)));t.appendChild(ls);
+  const dots=document.createElement('div');dots.className='dots';
+  dots.innerHTML=lessonsOn(date).slice(0,3).map(l=>`<i style="background:${ChalkSpot.accent((store.subject(l.subjectId)||{}).icon)}"></i>`).join('');t.appendChild(dots);
+  if(sameDay(date,state.day))t.classList.add('sel');
   const openAdd=()=>{const s=new Date(date);s.setHours(9,0,0,0);openLessonModal({mode:'create',date:s});};
-  t.addEventListener('click',openAdd);
+  // Phones: a tap chooses the day and lists its lessons below; elsewhere a click adds a lesson
+  t.addEventListener('click',()=>{if(phone.matches)showDay(date);else openAdd();});
   add.addEventListener('click',e=>{e.stopPropagation();openAdd();});
   t.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';t.classList.add('drop');});
   t.addEventListener('dragleave',()=>t.classList.remove('drop'));
@@ -479,7 +585,20 @@ function tileEl(date,inMonth){
     render();flash('Lesson rescheduled');});
   return t;
 }
+function showDay(d){state.day=new Date(d);state.cursor=new Date(d);render();}
+function renderDayList(){
+  const el=$('dayList'),d=state.day,ls=lessonsOn(d);
+  const add=()=>{const s=new Date(d);s.setHours(9,0,0,0);openLessonModal({mode:'create',date:s});};
+  el.innerHTML=`<div class="dl-head"><h2>${fmtLong(d)}</h2></div>`+(ls.length?ls.map(l=>{
+    const s=store.subject(l.subjectId);
+    return `<button class="dl-row" data-id="${l.id}"><span class="sp-tile">${s?spot(s.icon,32):''}</span>
+      <span class="dl-main"><div class="dl-title">${escapeHtml(l.title)}</div><div class="dl-sub">${fmtTime(new Date(l.start))} – ${fmtTime(new Date(l.end))}${s?' · '+escapeHtml(s.name):''}</div></span></button>`;
+  }).join(''):'<button class="dl-empty">No lessons — tap to add one</button>');
+  el.querySelectorAll('.dl-row').forEach(r=>r.onclick=()=>openLessonModal({mode:'edit',lesson:store.lesson(r.dataset.id)}));
+  const empty=el.querySelector('.dl-empty');if(empty)empty.onclick=add;
+}
 function render(){
+  if(phone.matches)renderDayList();else $('dayList').innerHTML='';
   weekdaysEl.innerHTML=WD.map(d=>`<div>${d}</div>`).join('');grid.innerHTML='';
   if(state.view==='month'){
     grid.className='grid';
@@ -491,7 +610,7 @@ function render(){
   }else{
     grid.className='grid week';
     const ws=startOfWeekMon(state.cursor),we=addDays(ws,6);
-    $('periodTitle').textContent=ws.getMonth()===we.getMonth()?`${MONTHS[ws.getMonth()]} ${ws.getDate()}–${we.getDate()}`:`${MONTHS[ws.getMonth()].slice(0,3)} ${ws.getDate()} – ${MONTHS[we.getMonth()].slice(0,3)} ${we.getDate()}`;
+    $('periodTitle').textContent=ws.getMonth()===we.getMonth()?`${phone.matches?MONTHS[ws.getMonth()].slice(0,3):MONTHS[ws.getMonth()]} ${ws.getDate()}–${we.getDate()}`:`${MONTHS[ws.getMonth()].slice(0,3)} ${ws.getDate()} – ${MONTHS[we.getMonth()].slice(0,3)} ${we.getDate()}`;
     for(let i=0;i<7;i++)grid.appendChild(tileEl(addDays(ws,i),true));
   }
 }
@@ -503,6 +622,7 @@ function openLessonModal(opts){
   const isEdit=opts.mode==='edit',L=opts.lesson||{};
   const start=new Date(isEdit?L.start:opts.date);
   const end=isEdit?new Date(L.end):new Date(start.getTime()+60*60000);
+  const toDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   let selSubject=isEdit?L.subjectId:store.subjects()[0].id;
   const curTopic=isEdit&&L.topicIds&&L.topicIds[0]?((store.topic(L.topicIds[0])||{}).title||''):'';
   const toTime=d=>d.toTimeString().slice(0,5);
@@ -511,6 +631,7 @@ function openLessonModal(opts){
     <div class="modal-body">
       <div class="field"><label>Lesson title</label><input id="f-title" placeholder="e.g. Quadratic equations" value="${isEdit?escapeHtml(L.title):''}"></div>
       <div class="field"><label>Subject</label><div class="subj-pick" id="f-subjects"></div><div class="subj-picked" id="f-subjname"></div></div>
+      <div class="field move-date"><label>Date</label><input id="f-date" type="date" value="${toDate(start)}"></div>
       <div class="time-row">
         <div class="field"><label>Start</label><input id="f-start" type="time" value="${toTime(start)}"></div>
         <div class="field"><label>End</label><input id="f-end" type="time" value="${toTime(end)}"></div>
@@ -544,8 +665,10 @@ function openLessonModal(opts){
     const title=modal.querySelector('#f-title').value.trim()||'Untitled lesson';
     const[sh,sm]=modal.querySelector('#f-start').value.split(':').map(Number);
     const[eh,em]=modal.querySelector('#f-end').value.split(':').map(Number);
-    const s=new Date(start);s.setHours(sh,sm,0,0);
-    const e=new Date(start);e.setHours(eh,em,0,0);if(e<=s)e.setTime(s.getTime()+30*60000);
+    const day=modal.querySelector('#f-date').value,base=day?new Date(day+'T00:00'):start;
+    const s=new Date(base);s.setHours(sh,sm,0,0);
+    if(phone.matches&&state.page==='calendar'){state.day=new Date(s);state.cursor=new Date(s);}
+    const e=new Date(base);e.setHours(eh,em,0,0);if(e<=s)e.setTime(s.getTime()+30*60000);
     if(isEdit){
       const tt=modal.querySelector('#f-topic').value.trim();const tid=tt?store.ensureTopic(tt):null;
       store.updateLesson(L.id,{title,subjectId:selSubject,start:s.toISOString(),end:e.toISOString(),topicIds:tid?[tid]:[]});
@@ -562,7 +685,7 @@ function openLessonModal(opts){
     modal.querySelector('#f-notes').onclick=()=>{const id=commit();close();openEditor(id);};
   }
   scrim.classList.add('open');
-  setTimeout(()=>modal.querySelector('#f-title').focus(),50);
+  if(!(isEdit&&phone.matches))setTimeout(()=>modal.querySelector('#f-title').focus(),50);   // don't pop the keyboard over an existing lesson
 }
 
 /* =========================================================================
@@ -587,8 +710,8 @@ function openEditor(lessonId){
   edTitle.value=l.title;
   edBody.innerHTML=l.doc||'';
   edStatus.textContent='Saved';
-  editor.classList.add('open');
-  setTimeout(()=>edBody.focus(),60);
+  editor.classList.add('open');fitTitle();
+  if(!phone.matches)setTimeout(()=>edBody.focus(),60);
 }
 function closeEditor(){flushSave();editor.classList.remove('open');curLessonId=null;refreshViews();}
 function markDirty(){edStatus.textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,500);}
@@ -596,7 +719,11 @@ function flushSave(){if(!curLessonId)return;clearTimeout(saveTimer);
   store.updateLesson(curLessonId,{title:edTitle.value.trim()||'Untitled lesson',doc:edBody.innerHTML});
   edStatus.textContent='Saved';}
 
-edTitle.addEventListener('input',markDirty);
+// The title wraps onto extra lines instead of being cut off; Enter moves on to the notes
+function fitTitle(){edTitle.style.height='auto';edTitle.style.height=edTitle.scrollHeight+'px';}
+edTitle.addEventListener('input',()=>{if(/\n/.test(edTitle.value))edTitle.value=edTitle.value.replace(/\s*\n\s*/g,' ');fitTitle();markDirty();});
+edTitle.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();edBody.focus();}});
+window.addEventListener('resize',()=>{if(editor.classList.contains('open'))fitTitle();});
 edBody.addEventListener('input',markDirty);
 edBody.addEventListener('keyup',saveSel);
 edBody.addEventListener('mouseup',saveSel);
@@ -1025,7 +1152,7 @@ function board(ghost='compass'){
 
 function play(svg){ svg.classList.remove('anim'); svg.getBoundingClientRect(); svg.classList.add('anim'); }
 
-global.ChalkSpot = { draw, board, play, has:icon=>!!DRAW[icon] };
+global.ChalkSpot = { draw, board, play, has:icon=>!!DRAW[icon], accent:icon=>(SUBJECT[icon]||SUBJECT.compass).accent };
 })(window);
 
 function spot(icon,size=46){
@@ -1042,8 +1169,10 @@ function playChalk(root){root&&root.querySelectorAll('.ck-spot').forEach(ChalkSp
 document.addEventListener('mouseover',e=>{
   const host=e.target.closest&&e.target.closest('.subj-card, .subj-head'),svg=host&&host.querySelector('.ck-spot');
   if(!svg||host.contains(e.relatedTarget))return;
-  if(!svg.getAnimations({subtree:true}).some(a=>a.playState==='running'))ChalkSpot.play(svg);
+  replayChalk(svg);
 });
+document.addEventListener('click',e=>{const svg=e.target.closest('.subj-head .spot-wrap')&&document.querySelector('.subj-head .ck-spot');if(svg)replayChalk(svg);});   // tap to replay on touch
+function replayChalk(svg){if(!svg.getAnimations({subtree:true}).some(a=>a.playState==='running'))ChalkSpot.play(svg);}
 
 /* =========================================================================
    SUBJECTS PAGE  (browse notes by subject)
@@ -1104,19 +1233,25 @@ async function exportJSON(){
 function step(dir){
   if(state.view==='month')state.cursor=new Date(state.cursor.getFullYear(),state.cursor.getMonth()+dir,1);
   else state.cursor=addDays(state.cursor,7*dir);
+  // keep the phone's chosen day inside the period on screen
+  const now=new Date(),c=state.cursor;
+  state.day=state.view==='week'?addDays(state.day,7*dir):(c.getMonth()===now.getMonth()&&c.getFullYear()===now.getFullYear()?now:new Date(c));
+  if(phone.matches)state.cursor=new Date(state.day);
   render();
 }
 function boot(){
   store.load();render();
   $('navCal').onclick=()=>setPage('calendar');
   $('navSubj').onclick=()=>setPage('subjects');
+  $('subjBack').onclick=renderSubjectsGallery;
   $('prevBtn').onclick=()=>step(-1);$('nextBtn').onclick=()=>step(1);
-  $('todayBtn').onclick=()=>{state.cursor=new Date();render();};
+  $('todayBtn').onclick=()=>{state.cursor=new Date();state.day=new Date();render();};
   $('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     state.view=b.dataset.view;document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on',x===b));render();});
-  $('addBtn').onclick=()=>{const s=new Date();s.setMinutes(0,0,0);s.setHours(Math.max(8,Math.min(16,s.getHours())));openLessonModal({mode:'create',date:s});};
+  $('addBtn').onclick=()=>{const s=new Date();s.setMinutes(0,0,0);s.setHours(Math.max(8,Math.min(16,s.getHours())));if(phone.matches)s.setFullYear(state.day.getFullYear(),state.day.getMonth(),state.day.getDate());openLessonModal({mode:'create',date:s});};
   $('exportBtn').onclick=exportJSON;
-  if(!store.lessons().length)setTimeout(()=>flash('Click any day to add your first lesson'),600);
+  phone.addEventListener('change',refreshViews);
+  if(!store.lessons().length)setTimeout(()=>flash(phone.matches?'Tap a day to add your first lesson':'Click any day to add your first lesson'),600);
 }
 boot();
 </script>
