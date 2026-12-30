@@ -37,6 +37,7 @@
   /* ===================== BASE ===================== */
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* iOS enlarges some text when the phone is sideways */
   body{font:400 var(--type-footnote) var(--font);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
@@ -125,7 +126,7 @@
   /* Pop-up */
   .scrim{position:fixed;inset:0;background:rgba(23,22,31,.36);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:50;padding:var(--space-4)}
   .scrim.open{display:flex}
-  .modal{background:var(--card);border-radius:var(--radius-lg);width:100%;max-width:432px;max-height:calc(100dvh - var(--space-8));box-shadow:var(--shadow-3);overflow:hidden auto;animation:pop .16s ease-out}
+  .modal{background:var(--card);border-radius:var(--radius-lg);width:100%;max-width:432px;max-height:calc(100dvh - var(--space-8));box-shadow:var(--shadow-3);overflow:hidden auto;scroll-padding:var(--space-4) 0 84px;animation:pop .16s ease-out}
   @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
   .modal-head{padding:var(--space-6) var(--space-6) 0}
   .modal-head h2{font:600 var(--type-body) var(--font)}
@@ -135,6 +136,14 @@
   .field{min-width:0}
   .field label,.field .label{display:block;font:600 var(--type-caption1) var(--font);color:var(--ink-soft);margin-bottom:var(--space-2)}
   .field input{width:100%;min-width:0;min-height:var(--control);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-1) var(--space-3);font:400 var(--type-footnote) var(--font);color:var(--ink);background:var(--card)}
+  /* Date and time: iOS adds padding and border on top of width:100%, pushing the field out of the pop-up.
+     So a wrapper carries them, and iOS's own field styling is switched off. */
+  .field .picker{display:flex;border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:0 var(--space-3);background:var(--card);overflow:hidden}
+  .field .picker input{min-height:calc(var(--control) - 2px);border:none;border-radius:0;padding:0;background:none}
+  .field .picker input:focus-visible{outline:none}
+  .field .picker:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+  .field .picker input::-webkit-date-and-time-value{text-align:left}
+  @supports (-webkit-touch-callout:none){.field .picker input{-webkit-appearance:none;appearance:none}}
   .field input::placeholder{color:var(--muted);opacity:1}
   .time-row{display:flex;gap:var(--space-2)}
   .time-row .field{flex:1}
@@ -147,7 +156,8 @@
   .notes-btn b{display:block;font-weight:600}
   .notes-btn .nb-sub{font:400 var(--type-caption1) var(--font);color:var(--muted)}
   .notes-btn svg{width:16px;height:16px;stroke-width:2;color:var(--ink-soft)}
-  .modal-foot{display:flex;gap:var(--space-2);padding:0 var(--space-6) var(--space-6);align-items:center}
+  /* stays in view while the fields scroll, so Save is always reachable */
+  .modal-foot{position:sticky;bottom:0;z-index:2;background:var(--card);display:flex;gap:var(--space-2);padding:var(--space-3) var(--space-6);align-items:center;border-top:1px solid var(--line)}
   .modal-foot .spacer{flex:1}
 
   /* Pages */
@@ -311,6 +321,12 @@
   }
 
   /* Phone: labels under the icons, compact month with the chosen day's lessons underneath */
+  /* all seven subjects on one row, from 375px up; narrower phones wrap them at full size */
+  @media (min-width:23.4375em) and (max-width:37.4375em){
+    .subj-pick{display:grid;grid-template-columns:repeat(7,minmax(0,44px));justify-content:space-between;gap:var(--space-1)}
+    .subj-pick .sp-tile{width:auto;height:auto;aspect-ratio:1}
+    .subj-pick .ck-spot{width:76%;height:76%}
+  }
   @media (max-width:37.4375em){
     .sidebar{padding-inline:var(--space-2)}
     .nav-item{position:relative;flex:1 1 0;flex-direction:column;gap:var(--space-1);min-height:52px;padding:var(--space-2) 0;font:500 var(--type-caption2) var(--font)}
@@ -321,6 +337,7 @@
     .topbar h1{font:700 var(--type-title2) var(--font)}
     #calPage .title-wrap{flex:1 1 0;min-width:0}
     #calPage .nav-btns{margin:0}
+    #calPage #todayBtn{padding-inline:var(--space-2)}
     #viewSeg{order:1;flex:1}
     #viewSeg button{flex:1;padding:0 var(--space-1)}
     #exportBtn{order:2;flex-shrink:0}
@@ -358,7 +375,7 @@
 
     .modal-head{padding:var(--space-4) var(--space-4) 0}
     .modal-body{padding:var(--space-4)}
-    .modal-foot{padding:0 var(--space-4) var(--space-4)}
+    .modal-foot{padding:var(--space-3) var(--space-4)}
 
     .ed-bar{padding-block:var(--space-2);gap:var(--space-2)}
     .ed-back{width:var(--control);padding:0;flex-shrink:0}
@@ -688,10 +705,10 @@ function openLessonModal(opts){
     <div class="modal-body">
       <div class="field"><label for="f-title">Lesson title</label><input id="f-title" placeholder="e.g. Quadratic equations" value="${isEdit?escapeHtml(L.title):''}"></div>
       <div class="field"><div class="label" id="f-subjlabel">Subject</div><div class="subj-pick" id="f-subjects" role="group" aria-labelledby="f-subjlabel"></div><div class="subj-picked" id="f-subjname"></div></div>
-      <div class="field"><label for="f-date">Date</label><input id="f-date" type="date" value="${toDate(start)}"></div>
+      <div class="field"><label for="f-date">Date</label><div class="picker"><input id="f-date" type="date" value="${toDate(start)}"></div></div>
       <div class="time-row">
-        <div class="field"><label for="f-start">Start</label><input id="f-start" type="time" value="${toTime(start)}"></div>
-        <div class="field"><label for="f-end">End</label><input id="f-end" type="time" value="${toTime(end)}"></div>
+        <div class="field"><label for="f-start">Start</label><div class="picker"><input id="f-start" type="time" value="${toTime(start)}"></div></div>
+        <div class="field"><label for="f-end">End</label><div class="picker"><input id="f-end" type="time" value="${toTime(end)}"></div></div>
       </div>
       ${isEdit?`
       <div class="divider"></div>

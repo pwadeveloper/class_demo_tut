@@ -87,6 +87,9 @@ Colour is never the only signal: every subject marker sits beside a name, or has
   - The nine editor tools share one row on phones, so they are 44px tall but narrower than 44px.
   - The two halves of the Month/Week switch are 38px tall inside its 44px frame.
   - Calendar days are about 38px wide on the smallest (320px) phones, because a week needs seven columns.
+  - The seven subject tiles share one row on phones 375px and wider, so they can be 41px instead of 44px.
+- Put date and time inputs inside `.picker`. iPhones add padding and borders on top of a date field's width, so the wrapper carries them instead.
+- A pop-up's buttons stay in view at the bottom while its fields scroll.
 
 ## Layout
 
