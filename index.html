@@ -70,6 +70,7 @@
 
   /* Controls: every one is --control high */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--control);padding:var(--space-1) var(--space-4);border:1px solid transparent;border-radius:var(--radius-md);font:600 var(--type-footnote) var(--font);white-space:nowrap;transition:var(--fast)}
+  .btn[hidden]{display:none}
   .btn svg{width:16px;height:16px;stroke-width:2;flex-shrink:0}
   .btn-primary{background:var(--ink);color:var(--on-ink)}
   .btn-primary:hover{background:#000}
@@ -82,6 +83,8 @@
   .icon-btn{width:var(--control);height:var(--control);flex-shrink:0;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink-soft);transition:var(--fast)}
   .icon-btn:hover{background:var(--line-soft)}
   .icon-btn svg{width:16px;height:16px;stroke-width:2}
+  .icon-btn.plain{border-color:transparent;background:none}
+  .icon-btn.plain:hover,.icon-btn.plain[aria-expanded=true]{background:var(--line-soft)}
   .icon-btn.round{border-radius:var(--radius-full);width:44px;height:44px}
   .seg{display:flex;min-height:var(--control);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-half)}
   .seg button{border:none;background:none;font:600 var(--type-footnote) var(--font);color:var(--ink-soft);padding:0 var(--space-4);border-radius:var(--radius-sm);transition:var(--fast)}
@@ -142,9 +145,27 @@
   .field .picker input{min-height:calc(var(--control) - 2px);border:none;border-radius:0;padding:0;background:none}
   .field .picker input:focus-visible{outline:none}
   .field .picker:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+  .field .picker:has([aria-invalid=true]){border-color:var(--danger)}
   .field .picker input::-webkit-date-and-time-value{text-align:left}
   @supports (-webkit-touch-callout:none){.field .picker input{-webkit-appearance:none;appearance:none}}
-  .field input::placeholder{color:var(--muted);opacity:1}
+  .field textarea{display:block;width:100%;resize:vertical;border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font:400 var(--type-footnote) var(--font);color:var(--ink);background:var(--card)}
+  .field input[aria-invalid=true],.field textarea[aria-invalid=true]{border-color:var(--danger)}
+  .field-error{font:400 var(--type-caption1) var(--font);color:var(--danger);margin-top:var(--space-2)}
+  .field>.btn{width:100%}
+  .field-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-2)}
+  .field .field-top label{margin-bottom:0}
+  .field-count{flex-shrink:0;margin-block:calc(var(--space-half) * -1);font:500 var(--type-caption2) var(--font);color:var(--muted);border:1px solid var(--line);padding:var(--space-half) var(--space-2);border-radius:var(--radius-full);font-variant-numeric:tabular-nums}
+  /* a tip inside an empty multi-line box; a real placeholder can't hold a key icon */
+  .field-area{position:relative}
+  .area-tip{display:none;position:absolute;inset:0;pointer-events:none;border:1px solid transparent;padding:var(--space-2) var(--space-3);color:var(--muted)}
+  .field textarea:placeholder-shown+.area-tip{display:block}
+  .key{display:inline-flex;align-items:center;gap:var(--space-1);padding:0 var(--space-1);border:1px solid var(--line-strong);border-radius:var(--radius-xs);background:var(--card);font:500 var(--type-caption2) var(--font);color:var(--ink-soft);vertical-align:middle}
+  .key svg{width:12px;height:12px;stroke-width:2}
+  .or-divider{display:flex;align-items:center;gap:var(--space-3);color:var(--muted)}
+  .or-divider::before,.or-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .field-note{font:400 var(--type-caption1) var(--font);color:var(--muted);margin-top:var(--space-2);overflow-wrap:anywhere}
+  .field-error:empty,.field-note:empty{margin:0}   /* no message, no gap */
+  .field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:1}
   .time-row{display:flex;gap:var(--space-2)}
   .time-row .field{flex:1}
   .subj-pick{display:flex;gap:var(--space-2);flex-wrap:wrap}
@@ -157,8 +178,9 @@
   .notes-btn .nb-sub{font:400 var(--type-caption1) var(--font);color:var(--muted)}
   .notes-btn svg{width:16px;height:16px;stroke-width:2;color:var(--ink-soft)}
   /* stays in view while the fields scroll, so Save is always reachable */
-  .modal-foot{position:sticky;bottom:0;z-index:2;background:var(--card);display:flex;gap:var(--space-2);padding:var(--space-3) var(--space-6);align-items:center;border-top:1px solid var(--line)}
+  .modal-foot{position:sticky;bottom:0;z-index:2;background:var(--card);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-2);padding:var(--space-3) var(--space-6);align-items:center;border-top:1px solid var(--line)}
   .modal-foot .spacer{flex:1}
+  .modal-foot .btn-danger{margin-left:calc(var(--space-2) * -1)}   /* its text lines up with the fields above */
 
   /* Pages */
   .page{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
@@ -175,6 +197,7 @@
 
   /* Subject detail */
   .subj-head{display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-4)}
+  .subj-head>:last-child{min-width:0;overflow-wrap:anywhere}
   .subj-head .s-name{font:700 var(--type-title2) var(--font)}
   .note-list{display:flex;flex-direction:column}
   .note-row{display:flex;align-items:center;gap:var(--space-4);width:100%;text-align:left;padding:var(--space-3);border:none;background:none;border-bottom:1px solid var(--line);transition:background var(--fast)}
@@ -189,6 +212,18 @@
   .nr-go{color:var(--muted);flex-shrink:0;height:16px}
   .nr-go svg{width:16px;height:16px;stroke-width:2}
   .subj-empty{padding:var(--space-12) 0;text-align:center;color:var(--muted)}
+
+  /* Students */
+  .stu-list{list-style:none}
+  .stu-item{display:flex;align-items:center;padding-right:var(--space-3);border-bottom:1px solid var(--line);transition:background var(--fast)}
+  .stu-item:hover{background:var(--card)}
+  .stu-row{display:flex;align-items:center;gap:var(--space-4);flex:1;min-width:0;text-align:left;padding:var(--space-3);border:none;background:none}
+  .stu-row:focus-visible{outline-offset:-2px}
+  .stu-avatar{width:var(--control);height:var(--control);flex-shrink:0;border-radius:var(--radius-full);background:var(--tile);display:grid;place-items:center;object-fit:cover;font:600 var(--type-footnote) var(--font);color:var(--ink-soft)}
+  .stu-avatar svg{width:16px;height:16px;stroke-width:2}
+  .photo-pick{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2)}
+  .photo-pick .stu-avatar{margin-right:var(--space-1)}
+  .stu-name{flex:1;min-width:0;overflow-wrap:anywhere;font:600 var(--type-subhead) var(--font)}
 
   /* ===================== EDITOR (Medium-style) ===================== */
   .editor{position:fixed;inset:0;background:var(--card);z-index:55;display:none;flex-direction:column}
@@ -260,7 +295,16 @@
   .pr-close{position:absolute;top:var(--space-4);right:var(--space-4);z-index:1}
   .pr-progress{position:absolute;top:0;left:0;height:4px;background:var(--ink);transition:width .25s}
 
-  .pill{position:fixed;bottom:var(--space-6);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--on-ink);padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);box-shadow:var(--shadow-2);z-index:80;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+  /* Menu that drops from a ⋯ button */
+  .menu{position:fixed;z-index:40;display:none;padding:var(--space-1);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-2)}
+  .menu.open{display:block}
+  .menu button{display:flex;align-items:center;width:100%;min-height:var(--control);padding:var(--space-1) var(--space-12) var(--space-1) var(--space-3);border:none;border-radius:var(--radius-sm);background:none;font:500 var(--type-footnote) var(--font);text-align:left;white-space:nowrap}
+  .menu button:hover,.menu button:focus-visible{background:var(--line-soft)}
+  .menu button:focus-visible{outline-offset:-2px}
+  .menu .danger{color:var(--danger)}
+  .menu .divider{margin:var(--space-1) 0}
+
+  .pill{position:fixed;bottom:var(--space-6);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--on-ink);padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);box-shadow:var(--shadow-2);z-index:80;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:calc(100vw - var(--space-8));text-align:center}
   .pill.show{opacity:1}
   .pill.has-action{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);pointer-events:auto}
   .pill-btn{min-height:var(--control);padding:0 var(--space-3);border:none;border-radius:var(--radius-full);background:none;color:var(--on-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -294,7 +338,7 @@
     .pr-close .touch{display:inline}
     .pr-close .kbd{display:none}
     #calPage .hint{display:none}
-    .field input{font:400 var(--type-callout) var(--font)}   /* under 16px, iOS zooms in on focus */
+    .field input,.field textarea,.area-tip{font:400 var(--type-callout) var(--font)}   /* under 16px, iOS zooms in on focus */
   }
 
   /* Below 1200: calendar title on its own line so every control fits */
@@ -302,7 +346,7 @@
     #calPage .topbar{flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-2)}
     #calPage .title-wrap{flex:1 1 100%}
     #calPage .topbar .spacer{display:none}
-    #calPage .nav-btns{margin-right:auto}
+    #calNav{margin-right:auto}
     #calPage .btn,#viewSeg button{padding-inline:var(--space-3)}
   }
   @media (max-width:52.4375em){
@@ -329,26 +373,26 @@
   }
   @media (max-width:37.4375em){
     .sidebar{padding-inline:var(--space-2)}
-    .nav-item{position:relative;flex:1 1 0;flex-direction:column;gap:var(--space-1);min-height:52px;padding:var(--space-2) 0;font:500 var(--type-caption2) var(--font)}
+    .nav-item{position:relative;flex:1 1 0;flex-direction:column;gap:var(--space-1);min-height:52px;padding:var(--space-2) 0;font:500 var(--type-caption2) var(--font);font-size:min(.6875rem,4vw)}   /* four labels share the bar, so they stop growing when it's full */
     .nav-item svg{width:20px;height:20px}
-    .nav-item .tag{position:absolute;top:var(--space-1);left:calc(50% + var(--space-2));margin:0;padding:0 var(--space-half);border:none;background:var(--card)}
+    .nav-item .tag{position:absolute;top:var(--space-1);left:calc(50% + var(--space-2));margin:0;padding:0 var(--space-half);border:none;background:var(--card);font-size:inherit}
 
     .topbar{padding:var(--space-4) var(--page) var(--space-3)}
     .topbar h1{font:700 var(--type-title2) var(--font)}
     #calPage .title-wrap{flex:1 1 0;min-width:0}
-    #calPage .nav-btns{margin:0}
+    #calNav{margin:0}
     #calPage #todayBtn{padding-inline:var(--space-2)}
     #viewSeg{order:1;flex:1}
     #viewSeg button{flex:1;padding:0 var(--space-1)}
-    #exportBtn{order:2;flex-shrink:0}
-    #addBtn{order:3}
+    #calActions{order:2;flex-shrink:0}
     /* pushes the view switch and buttons onto a second row */
-    #calPage .topbar::after{content:"";order:0;flex:0 0 100%;margin-top:calc(var(--space-3) * -1)}
+    #calPage .topbar{row-gap:var(--space-2)}   /* there's one gap above this empty row and one below: 16 in all */
+    #calPage .topbar::after{content:"";order:0;flex:0 0 100%}
     #subjPage .topbar{flex-direction:column-reverse;flex-wrap:nowrap;align-items:flex-start;gap:var(--space-3)}
     #subjPage .topbar .spacer{display:none}
 
     .weekdays{gap:var(--space-1);margin-bottom:var(--space-1)}
-    .weekdays div{letter-spacing:0;text-align:center;padding:0}
+    .weekdays div{letter-spacing:0;text-align:center;padding:0;font-size:min(.6875rem,3.5vw)}
     .grid,.grid.week{gap:var(--space-1);grid-auto-rows:48px;min-height:0}
     .tile{padding:var(--space-1) 0 0;border-radius:var(--radius-md);gap:0;align-items:center}
     .tile .lessons,.tile .day-add,.tile .day-dot{display:none}
@@ -367,8 +411,14 @@
     .dl-sub{color:var(--muted);margin-top:var(--space-1)}
     .dl-empty{width:100%;color:var(--muted);background:none;border:1px dashed var(--line-strong);border-radius:var(--radius-lg);padding:var(--space-6) var(--space-4)}
 
-    .subj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+    .subj-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5rem),1fr));gap:var(--space-3)}   /* two columns, or one with very large text */
     .note-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-3);padding:var(--space-3) 0}
+    .stu-item{padding-right:0}
+    .stu-row{gap:var(--space-3);padding-left:0}
+    #stuPage .title-wrap{flex:1 1 100%}
+    #stuPage .topbar .spacer{display:none}
+    #stuPage .nav-btns{flex:1 1 100%;flex-wrap:wrap}
+    #stuPage .nav-btns .btn{flex:1}
     .nr-date{width:auto}
     .nr-main{grid-column:1}
     .nr-go{grid-column:2;grid-row:1 / span 2}
@@ -402,7 +452,7 @@
     <nav class="nav" aria-label="Main">
       <button class="nav-item active" id="navCal" data-page="calendar" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
       <button class="nav-item" id="navSubj" data-page="subjects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Subjects</button>
-      <button class="nav-item soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Students <span class="tag">Soon</span></button>
+      <button class="nav-item" id="navStu" data-page="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Students</button>
       <button class="nav-item soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Gradebook <span class="tag">Soon</span></button>
     </nav>
   </aside>
@@ -413,13 +463,15 @@
       <div class="title-wrap"><h1 id="periodTitle" aria-live="polite">Month</h1><div class="hint">Drag a lesson to reschedule · click a day to add</div></div>
       <div class="spacer"></div>
       <div class="seg" id="viewSeg" role="group" aria-label="Calendar view"><button data-view="month" class="on" aria-pressed="true">Month</button><button data-view="week" aria-pressed="false">Week</button></div>
-      <div class="nav-btns">
+      <div class="nav-btns" id="calNav">
         <button class="btn btn-ghost" id="todayBtn">Today</button>
         <button class="icon-btn" id="prevBtn" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="icon-btn" id="nextBtn" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
+      <div class="nav-btns" id="calActions">
       <button class="btn btn-ghost" id="exportBtn" aria-label="Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export</span></button>
       <button class="btn btn-primary" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New lesson</button>
+      </div>
     </header>
     <div class="cal-wrap"><div class="weekdays" id="weekdays"></div><div class="grid" id="grid"></div><div class="day-list" id="dayList"></div></div>
     </div><!-- /calPage -->
@@ -435,6 +487,18 @@
         <div id="subjDetail" style="display:none"></div>
       </div>
     </div><!-- /subjPage -->
+
+    <div id="stuPage" class="page" hidden>
+      <header class="topbar">
+        <div class="title-wrap"><h1>Students</h1><div class="hint" id="stuCount"></div></div>
+        <div class="spacer"></div>
+        <div class="nav-btns">
+        <button class="btn btn-ghost" id="addListBtn">Add a list</button>
+        <button class="btn btn-primary" id="addStuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New student</button>
+        </div>
+      </header>
+      <div class="cal-wrap" id="stuBody"></div>
+    </div><!-- /stuPage -->
   </main>
 </div>
 
@@ -474,6 +538,10 @@
   <linearGradient id="ck-tray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
 </defs></svg>
 
+<input type="file" id="stuFile" class="hidden-file" accept="image/*" tabindex="-1" aria-hidden="true">
+<!-- Drop-down menu, filled by openMenu() -->
+<div class="menu" id="menu" role="menu"></div>
+
 <!-- Scheduling modal -->
 <div class="scrim" id="scrim"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div></div>
 
@@ -512,7 +580,7 @@
 <!-- Present / slides -->
 <div class="present" id="present" role="dialog" aria-modal="true" aria-label="Present lesson">
   <div class="pr-progress" id="prProgress"></div>
-  <button class="btn btn-plain pr-close" id="prClose"><span class="kbd">Esc to exit</span><span class="touch">Exit</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <button class="btn btn-plain pr-close" id="prClose"><span class="kbd"><kbd class="key">Esc</kbd> to exit</span><span class="touch">Exit</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   <div class="pr-stage" id="prStage"></div>
   <div class="pr-foot">
     <button class="icon-btn round" id="prPrev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -540,7 +608,8 @@ const DEFAULT_SUBJECTS=[
 function freshDB(){return{
   subjects:structuredClone(DEFAULT_SUBJECTS),
   lessons:[],   // {id,title,subjectId,start,end,doc(HTML notes),topicIds:[]}
-  students:[],topics:[],grades:[],
+  students:[],  // {id,name,photo?}  photo: a small square JPEG as a data URL
+  topics:[],grades:[],
 };}
 const store={
   db:null,
@@ -549,13 +618,22 @@ const store={
     // upsert default subjects — adds History/Geography & attaches illustration icons to older stores
     DEFAULT_SUBJECTS.forEach(ds=>{const s=this.db.subjects.find(x=>x.id===ds.id);
       if(!s)this.db.subjects.push(structuredClone(ds));else{if(!s.icon)s.icon=ds.icon;if(!s.color)s.color=ds.color;}});
-    if(!this.db.topics)this.db.topics=[];return this.db;},
-  save(){try{localStorage.setItem(KEY,JSON.stringify(this.db));return true;}catch(e){flash('⚠ Storage full — fewer/smaller images');return false;}},
+    if(!this.db.topics)this.db.topics=[];if(!this.db.students)this.db.students=[];return this.db;},
+  save(full='⚠ Storage full. Your change wasn’t saved'){try{localStorage.setItem(KEY,JSON.stringify(this.db));return true;}catch(e){flash(full);return false;}},
   subjects(){return this.db.subjects;},subject(id){return this.db.subjects.find(s=>s.id===id);},
   lessons(){return this.db.lessons;},lesson(id){return this.db.lessons.find(l=>l.id===id);},
-  addLesson(l){this.db.lessons.push(l);this.save();},
-  updateLesson(id,patch){const l=this.lesson(id);if(l){Object.assign(l,patch);return this.save();}},
+  // when storage is full these put things back as they were, so the screen never shows something that isn't saved
+  addLesson(l){this.db.lessons.push(l);if(this.save('⚠ Storage full. Nothing was added'))return true;this.db.lessons.pop();return false;},
+  updateLesson(id,patch){const l=this.lesson(id);if(!l)return false;const old={...l};Object.assign(l,patch);
+    if(this.save())return true;Object.assign(l,old);return false;},
+  saveNotes(id,patch){const l=this.lesson(id);if(!l)return false;Object.assign(l,patch);return this.save('⚠ Storage full. Remove an image to save your notes');},   // keeps unsaved writing on screen
   removeLesson(id){const l=this.lesson(id);this.db.lessons=this.db.lessons.filter(x=>x.id!==id);this.save();return l;},
+  students(){return this.db.students;},
+  addStudents(list){const before=this.db.students;this.db.students=[...before,...list];
+    if(this.save('⚠ Storage full. Nothing was added'))return true;this.db.students=before;return false;},
+  updateStudent(id,patch){const s=this.db.students.find(x=>x.id===id);if(!s)return false;const old={...s};Object.assign(s,patch);
+    if(this.save())return true;Object.assign(s,{photo:undefined},old);return false;},
+  removeStudents(ids){this.db.students=this.db.students.filter(s=>!ids.includes(s.id));this.save();},
   topics(){return this.db.topics;},topic(id){return this.db.topics.find(t=>t.id===id);},
   ensureTopic(title){title=(title||'').trim();if(!title)return null;
     let t=this.db.topics.find(t=>t.title.toLowerCase()===title.toLowerCase());
@@ -586,7 +664,7 @@ const scrim=$('scrim'),modal=$('modal'),pill=$('pill'),grid=$('grid'),weekdaysEl
 // Full-screen layers (pop-up, editor, slides): whatever is underneath can't be reached until the top one closes,
 // then focus goes back to where it was.
 const layers=[];
-const lessonEl=id=>[...document.querySelectorAll('.chip,.dl-row,.note-row')].find(x=>x.dataset.id===id&&x.offsetParent);   // the visible one: phones keep hidden chips
+const lessonEl=id=>[...document.querySelectorAll('.chip,.dl-row,.note-row,.stu-row')].find(x=>x.dataset.id===id&&x.offsetParent);   // the visible one: phones keep hidden chips
 function syncLayers(){const top=layers[layers.length-1];
   [document.querySelector('.app'),scrim,$('editor'),$('present')].forEach(el=>{el.inert=!!top&&el!==top.el;});}
 function openLayer(el){el.classList.add('open');if(!layers.some(l=>l.el===el))layers.push({el,back:document.activeElement});syncLayers();}
@@ -603,6 +681,35 @@ function flash(msg,action){   // action: {label,run} adds a button and keeps the
   const tick=()=>{if(action&&pill.matches(':hover,:has(:focus-visible)'))flash._t=setTimeout(tick,1000);else hide();};
   flash._t=setTimeout(tick,action?8000:1900);
 }
+// Drop-down menu under a button. items: {label,run,danger}, or null for a divider line
+const menu=$('menu');let menuBtn=null;
+function closeMenu(refocus){if(!menuBtn)return;const b=menuBtn;menuBtn=null;menu.classList.remove('open');b.setAttribute('aria-expanded','false');if(refocus&&b.isConnected)b.focus({preventScroll:true});}
+function openMenu(btn,items){
+  if(menuBtn===btn){closeMenu(true);return;}
+  closeMenu();menuBtn=btn;btn.setAttribute('aria-expanded','true');
+  menu.setAttribute('aria-label',btn.getAttribute('aria-label'));
+  menu.innerHTML=items.map((it,i)=>it?`<button role="menuitem" tabindex="-1" data-i="${i}"${it.danger?' class="danger"':''}>${escapeHtml(it.label)}</button>`:'<div class="divider" role="separator"></div>').join('');
+  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{closeMenu(true);items[b.dataset.i].run();});
+  menu.classList.add('open');
+  // lines up with the button's right edge; opens upwards when there's no room below
+  const at=btn.getBoundingClientRect(),area=document.querySelector('.main').getBoundingClientRect(),gap=4,{width:w,height:h}=menu.getBoundingClientRect();   // gap is --space-1
+  const below=at.bottom+gap+h<=area.bottom-gap;
+  menu.style.top=(below?at.bottom+gap:Math.max(gap,at.top-gap-h))+'px';
+  menu.style.left=Math.max(gap,at.right-w)+'px';
+  menu.querySelector('button').focus({preventScroll:true});
+}
+menu.addEventListener('keydown',e=>{
+  const all=[...menu.querySelectorAll('button')],i=all.indexOf(document.activeElement),n=all.length;
+  const to={ArrowDown:(i+1)%n,ArrowUp:(i-1+n)%n,Home:0,End:n-1}[e.key];
+  if(to!==undefined){e.preventDefault();all[to].focus();}
+  else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();closeMenu(true);}});
+// a click outside only closes the menu; it doesn't also press what's underneath (another ⋯ button still works)
+let eatClick=false;
+document.addEventListener('pointerdown',e=>{const out=menuBtn&&!menu.contains(e.target)&&!menuBtn.contains(e.target);
+  eatClick=!!out&&!e.target.closest('[aria-haspopup=menu]');if(out)closeMenu();},true);
+document.addEventListener('click',e=>{if(eatClick&&e.detail){e.preventDefault();e.stopPropagation();}eatClick=false;},true);
+document.addEventListener('scroll',()=>closeMenu(),true);
+window.addEventListener('resize',()=>closeMenu());
 const subjectColour=s=>s?ChalkSpot.accent(s.icon):'#6b6974';   // each subject's chalk colour, the same on every screen
 function lessonsOn(date){return store.lessons().filter(l=>sameDay(new Date(l.start),date)).sort((a,b)=>new Date(a.start)-new Date(b.start));}
 function docText(h){const d=document.createElement('div');d.innerHTML=h||'';return d.textContent.trim();}
@@ -655,8 +762,9 @@ function tileEl(date,inMonth){
     const os=new Date(l.start),dur=new Date(l.end)-os;
     const ns=new Date(date);ns.setHours(os.getHours(),os.getMinutes(),0,0);
     if(sameDay(ns,os))return;
-    store.updateLesson(id,{start:ns.toISOString(),end:new Date(ns.getTime()+dur).toISOString()});
-    render();flash('Lesson rescheduled');});
+    const was={start:l.start,end:l.end};
+    if(!store.updateLesson(id,{start:ns.toISOString(),end:new Date(ns.getTime()+dur).toISOString()}))return;
+    render();flash('Lesson rescheduled',{label:'Undo',run(){if(store.updateLesson(id,was)){render();flash('Lesson moved back');}}});});
   return t;
 }
 function showDay(d){const had=grid.contains(document.activeElement);state.day=new Date(d);state.cursor=new Date(d);render();if(had)grid.querySelector('.sel').focus();}
@@ -702,30 +810,31 @@ function openLessonModal(opts){
   const toTime=d=>d.toTimeString().slice(0,5);
   modal.innerHTML=`
     <div class="modal-head"><h2 id="modalTitle">${isEdit?'Edit lesson':'New lesson'}</h2><p>${fmtLong(start)}</p></div>
+    <form id="f-lesson" novalidate>
     <div class="modal-body">
       <div class="field"><label for="f-title">Lesson title</label><input id="f-title" placeholder="e.g. Quadratic equations" value="${isEdit?escapeHtml(L.title):''}"></div>
       <div class="field"><div class="label" id="f-subjlabel">Subject</div><div class="subj-pick" id="f-subjects" role="group" aria-labelledby="f-subjlabel"></div><div class="subj-picked" id="f-subjname"></div></div>
-      <div class="field"><label for="f-date">Date</label><div class="picker"><input id="f-date" type="date" value="${toDate(start)}"></div></div>
+      <div class="field"><label for="f-date">Date</label><div class="picker"><input id="f-date" type="date" value="${toDate(start)}" aria-describedby="f-dateerr"></div><div class="field-error" id="f-dateerr" role="alert"></div></div>
       <div class="time-row">
-        <div class="field"><label for="f-start">Start</label><div class="picker"><input id="f-start" type="time" value="${toTime(start)}"></div></div>
-        <div class="field"><label for="f-end">End</label><div class="picker"><input id="f-end" type="time" value="${toTime(end)}"></div></div>
+        <div class="field"><label for="f-start">Start</label><div class="picker"><input id="f-start" type="time" value="${toTime(start)}" aria-describedby="f-starterr"></div><div class="field-error" id="f-starterr" role="alert"></div></div>
+        <div class="field"><label for="f-end">End</label><div class="picker"><input id="f-end" type="time" value="${toTime(end)}" aria-describedby="f-enderr"></div><div class="field-error" id="f-enderr" role="alert"></div></div>
       </div>
       ${isEdit?`
       <div class="divider"></div>
       <div class="field"><label for="f-topic">Syllabus topic covered</label>
         <input id="f-topic" list="topicList" placeholder="e.g. Simultaneous equations" value="${escapeHtml(curTopic)}">
         <datalist id="topicList">${store.topics().map(t=>`<option value="${escapeHtml(t.title)}">`).join('')}</datalist></div>
-      <button class="notes-btn" id="f-notes">
+      <button type="button" class="notes-btn" id="f-notes">
         <span><b>${hasDetail(L)?'Open lesson notes':'Write lesson notes'}</b><span class="nb-sub">Full-page editor · present as slides</span></span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
       </button>`:''}
     </div>
     <div class="modal-foot">
-      ${isEdit?`<button class="btn btn-danger" id="f-delete">Delete</button>`:''}
+      ${isEdit?`<button type="button" class="btn btn-danger" id="f-delete">Delete</button>`:''}
       <div class="spacer"></div>
-      <button class="btn btn-ghost" id="f-cancel">Cancel</button>
+      <button type="button" class="btn btn-ghost" id="f-cancel">Cancel</button>
       <button class="btn btn-primary" id="f-save">${isEdit?'Save':'Add lesson'}</button>
-    </div>`;
+    </div></form>`;
   const swEl=modal.querySelector('#f-subjects'),nameEl=modal.querySelector('#f-subjname');
   const setName=()=>{const s=store.subject(selSubject);nameEl.textContent=s?s.name:'Pick a subject';};
   swEl.innerHTML=store.subjects().map(s=>`<button type="button" class="sp-tile ${s.id===selSubject?'sel':''}" data-id="${s.id}" title="${escapeHtml(s.name)}" aria-label="${escapeHtml(s.name)}" aria-pressed="${s.id===selSubject}">${spot(s.icon,32)}</button>`).join('');
@@ -733,41 +842,56 @@ function openLessonModal(opts){
   setName();
   const dateEl=modal.querySelector('#f-date');
   dateEl.onchange=()=>{if(dateEl.value)modal.querySelector('.modal-head p').textContent=fmtLong(new Date(dateEl.value+'T00:00'));};
-  const close=()=>closeLayer(scrim);
-  modal.querySelector('#f-cancel').onclick=close;
-  scrim.onclick=e=>{if(e.target===scrim)close();};
-  scrim.onkeydown=e=>{if(e.key==='Escape')close();};
+  const close=openModal();
 
-  function commit(){
+  // a message under each field that needs fixing; the first one takes focus
+  const setError=(f,msg)=>{$(f+'err').textContent=msg;msg?$(f).setAttribute('aria-invalid','true'):$(f).removeAttribute('aria-invalid');};
+  ['f-date','f-start','f-end'].forEach(f=>$(f).oninput=()=>{setError(f,'');if(f==='f-start')setError('f-end','');});
+  function check(){
+    const from=$('f-start').value,to=$('f-end').value;
+    const wrong=[['f-date',$('f-date').value?'':'Choose a date'],['f-start',from?'':'Choose a start time'],
+      ['f-end',!to?'Choose an end time':from&&to<=from?'Choose a time after the start':'']];
+    wrong.forEach(([f,msg])=>setError(f,msg));
+    const first=wrong.find(w=>w[1]);if(first)$(first[0]).focus();
+    return !first;
+  }
+  function commit(){   // the saved lesson's id, or nothing if it couldn't be saved
+    if(!check())return;
     const title=modal.querySelector('#f-title').value.trim()||'Untitled lesson';
     const[sh,sm]=modal.querySelector('#f-start').value.split(':').map(Number);
     const[eh,em]=modal.querySelector('#f-end').value.split(':').map(Number);
-    const day=modal.querySelector('#f-date').value,base=day?new Date(day+'T00:00'):start;
+    const base=new Date(modal.querySelector('#f-date').value+'T00:00');
     const s=new Date(base);s.setHours(sh,sm,0,0);
-    // follow a lesson that moves to another day, so it doesn't vanish from view
-    if(state.page==='calendar'&&(phone.matches||!sameDay(s,start))){state.day=new Date(s);state.cursor=new Date(s);}
-    const e=new Date(base);e.setHours(eh,em,0,0);if(e<=s)e.setTime(s.getTime()+30*60000);
+    const e=new Date(base);e.setHours(eh,em,0,0);
+    const id=isEdit?L.id:uid('les');
     if(isEdit){
       const tt=modal.querySelector('#f-topic').value.trim();const tid=tt?store.ensureTopic(tt):null;
-      store.updateLesson(L.id,{title,subjectId:selSubject,start:s.toISOString(),end:e.toISOString(),topicIds:tid?[tid]:[]});
-      return L.id;
-    }else{
-      const id=uid('les');
-      store.addLesson({id,title,subjectId:selSubject,start:s.toISOString(),end:e.toISOString(),doc:'',topicIds:[]});
-      return id;
-    }
+      if(!store.updateLesson(id,{title,subjectId:selSubject,start:s.toISOString(),end:e.toISOString(),topicIds:tid?[tid]:[]}))return;
+    }else if(!store.addLesson({id,title,subjectId:selSubject,start:s.toISOString(),end:e.toISOString(),doc:'',topicIds:[]}))return;
+    // follow a lesson that moves to another day, so it doesn't vanish from view
+    if(state.page==='calendar'&&(phone.matches||!sameDay(s,start))){state.day=new Date(s);state.cursor=new Date(s);}
+    return id;
   }
-  modal.querySelector('#f-save').onclick=()=>{commit();render();flash(isEdit?'Lesson saved':'Lesson added');close();};
+  $('f-lesson').onsubmit=e=>{e.preventDefault();if(!commit())return;render();flash(isEdit?'Lesson saved':'Lesson added');close();};
   if(isEdit){
     modal.querySelector('#f-delete').onclick=()=>{const gone=store.removeLesson(L.id);render();close();
-      flash('Lesson deleted',{label:'Undo',run(){store.addLesson(gone);refreshViews();flash('Lesson restored');
+      flash('Lesson deleted',{label:'Undo',run(){if(!store.addLesson(gone))return;refreshViews();flash('Lesson restored');
         const el=lessonEl(gone.id);if(el)el.focus();}});
       pill.querySelector('button').focus();};
-    modal.querySelector('#f-notes').onclick=()=>{const id=commit();close();openEditor(id);};
+    modal.querySelector('#f-notes').onclick=()=>{const id=commit();if(!id)return;close();openEditor(id);};
   }
-  openLayer(scrim);
-  modal.tabIndex=-1;modal.focus();
-  if(!(isEdit&&phone.matches))setTimeout(()=>modal.querySelector('#f-title').focus(),50);   // don't pop the keyboard over an existing lesson
+  startIn($('f-title'),isEdit);
+}
+function openModal(){   // shared by every pop-up: Cancel, Esc and a click outside all close it
+  const close=()=>closeLayer(scrim);
+  $('f-cancel').onclick=close;
+  scrim.onclick=e=>{if(e.target===scrim)close();};
+  scrim.onkeydown=e=>{if(e.key==='Escape')close();};
+  openLayer(scrim);modal.tabIndex=-1;modal.focus();return close;
+}
+function startIn(el,isEdit){   // cursor at the end of the first field; on phones, don't pop the keyboard over something that already exists
+  if(isEdit&&phone.matches)return;
+  el.focus();el.setSelectionRange(el.value.length,el.value.length);
 }
 
 /* =========================================================================
@@ -800,8 +924,8 @@ function openEditor(lessonId){
 function closeEditor(){flushSave();curLessonId=null;refreshViews();closeLayer(editor);}
 function markDirty(){edStatus.textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,500);}
 function flushSave(){if(!curLessonId)return;clearTimeout(saveTimer);
-  store.updateLesson(curLessonId,{title:edTitle.value.trim()||'Untitled lesson',doc:edBody.innerHTML});
-  edStatus.textContent='Saved';}
+  const ok=store.saveNotes(curLessonId,{title:edTitle.value.trim()||'Untitled lesson',doc:edBody.innerHTML});
+  edStatus.textContent=ok?'Saved':'Not saved';}
 
 // The title wraps onto extra lines instead of being cut off; Enter moves on to the notes
 function fitTitle(){edTitle.style.height='auto';edTitle.style.height=edTitle.scrollHeight+'px';}
@@ -865,7 +989,7 @@ function runCmd(cmd){
 }
 edFile.onchange=async e=>{
   const files=[...e.target.files];edFile.value='';
-  for(const f of files){try{insertImage(await compressImage(f));}catch(_){flash('Could not read an image');}}
+  for(const f of files){try{insertImage(await compressImage(f));}catch(_){flash('⚠ That image won’t open. Try a JPG or PNG.');}}
 };
 // Paste an image copied from the web (or anywhere) straight into the notes
 edBody.addEventListener('paste',async e=>{
@@ -873,7 +997,7 @@ edBody.addEventListener('paste',async e=>{
   for(const it of items){
     if(it.type&&it.type.indexOf('image')===0){
       e.preventDefault();const f=it.getAsFile();
-      if(f){try{insertImage(await compressImage(f));}catch(_){flash('Could not read the pasted image');}}
+      if(f){try{insertImage(await compressImage(f));}catch(_){flash('⚠ That image won’t open. Try a JPG or PNG.');}}
       return;
     }
   }
@@ -1289,7 +1413,7 @@ function renderSubjectDetail(id){
   else body='<div class="note-list">'+items.map(l=>{
     const d=new Date(l.start),dateStr=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+' · '+fmtTime(d);
     const txt=docText((l.doc||'').replace(/<\/(h\d|p|li|blockquote|div)>/gi,'$& ')).replace(/\s+/g,' '),img=/<img/i.test(l.doc||'');
-    const snip=txt?escapeHtml(txt.slice(0,120)):(img?'Image notes':'No notes yet — tap to write');
+    const snip=txt?escapeHtml(txt.slice(0,120)):(img?'Image notes':'No notes yet. Open to start writing');
     return `<button class="note-row" data-id="${l.id}"><span class="nr-date">${dateStr}</span>
       <span class="nr-main"><span class="nr-title">${escapeHtml(l.title)}</span><span class="nr-snip${txt||img?'':' empty'}">${snip}</span></span>
       <span class="nr-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span></button>`;
@@ -1298,12 +1422,221 @@ function renderSubjectDetail(id){
   $('subjDetail').querySelectorAll('.note-row').forEach(r=>r.onclick=()=>openEditor(r.dataset.id));
   playChalk($('subjDetail').querySelector('.subj-head'));
 }
+
+/* =========================================================================
+   STUDENTS PAGE  (class roster)
+   ========================================================================= */
+function initials(name){const w=name.trim().split(/\s+/),first=x=>[...x][0]||'';
+  return(first(w[0])+(w.length>1?first(w[w.length-1]):'')).toUpperCase();}
+const avatar=st=>st.photo?`<img class="stu-avatar" src="${escapeHtml(st.photo)}" alt="">`:`<span class="stu-avatar" aria-hidden="true">${escapeHtml(initials(st.name))||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}</span>`;
+function renderStudents(){
+  const list=[...store.students()].sort((a,b)=>a.name.localeCompare(b.name)),n=list.length;
+  $('stuCount').textContent=`${n} student${n===1?'':'s'}`;
+  $('stuBody').innerHTML=n?'<ul class="stu-list" role="list">'+list.map(st=>`<li class="stu-item"><button class="stu-row" data-id="${st.id}">
+      ${avatar(st)}<span class="stu-name">${escapeHtml(st.name)}</span></button>
+      <button class="icon-btn plain stu-more" data-id="${st.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Options for ${escapeHtml(st.name)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></li>`).join('')+'</ul>'
+    :'<div class="subj-empty">No students yet. Add them one at a time, or add your whole class from a list.</div>';
+  const find=el=>store.students().find(s=>s.id===el.dataset.id);
+  $('stuBody').querySelectorAll('.stu-row').forEach(r=>r.onclick=()=>openStudentModal(find(r)));
+  $('stuBody').querySelectorAll('.stu-more').forEach(b=>b.onclick=()=>{const st=find(b);openMenu(b,[
+    {label:'Edit',run:()=>openStudentModal(st)},
+    {label:st.photo?'Change photo':'Upload photo',run:()=>pickPhoto(st)},
+    ...(st.photo?[{label:'Remove photo',run:()=>setPhoto(st,undefined,'Photo removed')}]:[]),
+    null,
+    {label:'Delete',danger:true,run:()=>deleteStudent(st)}]);});
+}
+// Photos: cropped to a centred square and shrunk (about 10 KB each), because everything has to fit in localStorage
+const PHOTO_PX=192;
+function squarePhoto(file){
+  return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+    const fail=()=>{URL.revokeObjectURL(url);rej(new Error('That photo won’t open. Try a JPG or PNG.'));};
+    img.onerror=fail;
+    img.onload=()=>{const side=Math.min(img.naturalWidth,img.naturalHeight);if(!side)return fail();
+      const cv=document.createElement('canvas');cv.width=cv.height=PHOTO_PX;
+      const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,PHOTO_PX,PHOTO_PX);c.imageSmoothingQuality='high';
+      c.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,PHOTO_PX,PHOTO_PX);
+      URL.revokeObjectURL(url);res(cv.toDataURL('image/jpeg',.8));};
+    img.src=url;});
+}
+function setPhoto(st,photo,msg){
+  const old=st.photo;if(!store.updateStudent(st.id,{photo}))return;
+  const show=()=>{renderStudents();const b=[...$('stuBody').querySelectorAll('.stu-more')].find(x=>x.dataset.id===st.id);if(b)b.focus();};
+  show();
+  flash(msg,old?{label:'Undo',run(){if(!store.updateStudent(st.id,{photo:old}))return;show();flash('Photo restored');}}:undefined);
+}
+let photoFor=null;
+function pickPhoto(st){photoFor=st;$('stuFile').value='';$('stuFile').click();}
+$('stuFile').onchange=async()=>{const f=$('stuFile').files[0],st=photoFor;if(!f||!st)return;
+  try{const photo=await squarePhoto(f);setPhoto(st,photo,st.photo?'Photo changed':'Photo added');}catch(e){flash('⚠ '+e.message,{label:'Try again',run:()=>pickPhoto(st)});}};
+function deleteStudent(st){
+  store.removeStudents([st.id]);renderStudents();
+  flash('Student deleted',{label:'Undo',run(){if(!store.addStudents([st]))return;renderStudents();flash('Student restored');
+    const row=showStudent(st.id);if(row)row.focus();}});
+  pill.querySelector('button').focus();
+}
+function showStudent(id){const row=$('stuBody').querySelector(`[data-id="${id}"]`);if(row)row.scrollIntoView({block:'nearest'});return row;}
+const cleanName=n=>n.trim().replace(/\s+/g,' ');
+const nameKey=n=>cleanName(n).normalize('NFC').toLowerCase();
+function openStudentModal(st){   // with a student: edit them. Without: add a new one
+  modal.innerHTML=`
+    <div class="modal-head"><h2 id="modalTitle">${st?'Edit student':'New student'}</h2></div>
+    <form id="f-student" novalidate>
+      <div class="modal-body">
+        <div class="field"><label for="f-stuname">Full name</label>
+          <input id="f-stuname" value="${st?escapeHtml(st.name):''}" placeholder="e.g. Ada Obi" autocomplete="off" aria-describedby="f-stuerr f-stunote">
+          <div class="field-error" id="f-stuerr" role="alert"></div><div class="field-note" id="f-stunote" role="status"></div></div>
+        <div class="field"><div class="label" id="f-photolabel">Photo (optional)</div>
+          <div class="photo-pick" role="group" aria-labelledby="f-photolabel"><span id="f-face" style="display:contents"></span>
+            <button type="button" class="btn btn-ghost" id="f-photo" aria-describedby="f-photoerr">Upload photo</button>
+            <button type="button" class="btn btn-plain" id="f-nophoto" hidden>Remove</button></div>
+          <input type="file" class="hidden-file" id="f-photofile" accept="image/*" tabindex="-1" aria-hidden="true">
+          <div class="field-error" id="f-photoerr" role="alert"></div></div>
+      </div>
+      <div class="modal-foot">${st?'<button type="button" class="btn btn-danger" id="f-delete">Delete</button>':''}<div class="spacer"></div>
+        <button type="button" class="btn btn-ghost" id="f-cancel">Cancel</button>
+        <button class="btn btn-primary">${st?'Save':'Add student'}</button></div>
+    </form>`;
+  const nameEl=$('f-stuname'),err=$('f-stuerr'),close=openModal();
+  let photo=st&&st.photo;   // like the name, a new photo is only kept once it's saved
+  const face=()=>{$('f-face').innerHTML=avatar({name:nameEl.value,photo});$('f-photo').textContent=photo?'Change photo':'Upload photo';$('f-nophoto').hidden=!photo;};
+  const file=$('f-photofile'),perr=$('f-photoerr'),ok=$('f-student').querySelector('.btn-primary');
+  $('f-photo').onclick=()=>{file.value='';file.click();};
+  $('f-nophoto').onclick=()=>{photo=undefined;perr.textContent='';face();$('f-photo').focus();};
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;perr.textContent='';ok.disabled=true;
+    try{photo=await squarePhoto(f);}catch(e){perr.textContent=e.message;}
+    ok.disabled=false;if(file.isConnected)face();};
+  if(st)$('f-delete').onclick=()=>{close();deleteStudent(st);};
+  face();
+  nameEl.oninput=()=>{face();nameEl.removeAttribute('aria-invalid');err.textContent='';
+    const same=store.students().find(s=>s!==st&&nameKey(s.name)===nameKey(nameEl.value));
+    $('f-stunote').textContent=same?`${same.name} is already in your list. You can still ${st?'use this name':'add another'}.`:'';};
+  $('f-student').onsubmit=e=>{e.preventDefault();
+    const name=cleanName(nameEl.value);
+    if(!name){nameEl.setAttribute('aria-invalid','true');err.textContent='Enter the student’s name';nameEl.focus();return;}
+    const id=st?st.id:uid('stu');
+    if(!(st?store.updateStudent(id,{name,photo}):store.addStudents([photo?{id,name,photo}:{id,name}])))return;   // storage full: save() has said so, and the name stays in the field
+    renderStudents();close();flash(st?'Student saved':'Student added');showStudent(id);};
+  startIn(nameEl,!!st);
+}
+
+// the key as it's printed on this keyboard: "return" on Apple devices, "Enter" everywhere else
+const enterKey=()=>`<kbd class="key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 10l-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>${/Mac|iPhone|iPad|iPod/.test(navigator.userAgent)?'return':'Enter'}</kbd>`;
+
+/* Add many at once: pasted or uploaded names all land in one text box, so they can be checked before saving */
+const FULL_NAME=/^((full|student|pupil)('?s)? )?names?( of (students?|pupils?))?$/i;
+const linesToNames=text=>text.split(/\r?\n/).map(l=>cleanName(l.replace(/^\s*(\d+[.)]?\s+|\d+[.)]|[•*-]\s+)/,''))).filter((n,i)=>n&&!(i===0&&FULL_NAME.test(n)));
+function namesFromRows(rows){   // rows of cells: use the name headings if there are any, otherwise the column that looks most like names
+  rows=rows.map(r=>Array.from(r,c=>cleanName(c||'')));
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const col=re=>rows[i].findIndex(c=>re.test(c)),rest=rows.slice(i+1);
+    const first=col(/^(first|given) ?names?$/i),mid=col(/^(middle|other) ?names?$/i),last=col(/^(surname|(last|family) ?name)$/i),full=col(FULL_NAME);
+    const cols=full>=0&&first<0?[full]:[first,mid,last].filter(c=>c>=0);
+    if(cols.length)return rest.map(r=>cols.map(c=>r[c]).filter(Boolean).join(' ')).filter(n=>/\p{L}/u.test(n));
+  }
+  const width=Math.max(0,...rows.map(r=>r.length)),isName=c=>/\p{L}{2}/u.test(c||'')&&!/\d/.test(c);
+  let best=[],most=0;
+  for(let c=0;c<width;c++){const names=rows.map(r=>r[c]).filter(isName),kinds=new Set(names).size;if(kinds>most){most=kinds;best=names;}}
+  return best;
+}
+function parseCSV(text){
+  const top=text.split('\n',1)[0],sep=['\t',';',','].find(d=>top.includes(d))||',';
+  const rows=[[]];let cell='',quoted=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(quoted){if(ch!=='"')cell+=ch;else if(text[i+1]==='"'){cell+='"';i++;}else quoted=false;}
+    else if(ch==='"'&&!cell)quoted=true;
+    else if(ch===sep){rows[rows.length-1].push(cell);cell='';}
+    else if(ch==='\n'){rows[rows.length-1].push(cell);cell='';rows.push([]);}
+    else if(ch!=='\r')cell+=ch;}
+  rows[rows.length-1].push(cell);return rows;
+}
+// An .xlsx file is a zip of XML files. Browsers can unzip and read XML themselves, so no library is needed.
+async function readXlsx(buf){
+  const v=new DataView(buf),dec=new TextDecoder(),files={};
+  let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('not a zip');
+  for(let i=0,p=v.getUint32(e+16,true),n=v.getUint16(e+10,true);i<n;i++){
+    const len=v.getUint16(p+28,true);
+    files[dec.decode(new Uint8Array(buf,p+46,len))]={method:v.getUint16(p+10,true),size:v.getUint32(p+20,true),at:v.getUint32(p+42,true)};
+    p+=46+len+v.getUint16(p+30,true)+v.getUint16(p+32,true);}
+  const xml=async name=>{const f=files[name];if(!f)return null;
+    const from=f.at+30+v.getUint16(f.at+26,true)+v.getUint16(f.at+28,true);
+    let data=new Blob([new Uint8Array(buf,from,f.size)]).stream();
+    if(f.method===8)data=data.pipeThrough(new DecompressionStream('deflate-raw'));
+    return new DOMParser().parseFromString(await new Response(data).text(),'application/xml');};
+  const all=(node,tag)=>node?[...node.getElementsByTagNameNS('*',tag)]:[];
+  const textOf=node=>all(node,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const shared=all(await xml('xl/sharedStrings.xml'),'si').map(textOf);
+  const paths={};all(await xml('xl/_rels/workbook.xml.rels'),'Relationship').forEach(x=>{const t=x.getAttribute('Target');paths[x.getAttribute('Id')]=t[0]==='/'?t.slice(1):'xl/'+t;});
+  for(const sheet of all(await xml('xl/workbook.xml'),'sheet')){   // the first sheet with names in it
+    const id=[...sheet.attributes].find(a=>a.localName==='id'&&a.prefix);
+    const rows=all(await xml(paths[id&&id.value]),'row').map(row=>{const cells=[];
+      all(row,'c').forEach((c,i)=>{const ref=(c.getAttribute('r')||'').replace(/\d/g,''),type=c.getAttribute('t'),val=all(c,'v')[0];
+        const col=ref?[...ref].reduce((n,x)=>n*26+x.charCodeAt(0)-64,0)-1:i;
+        cells[col]=type==='inlineStr'?textOf(c):val?(type==='s'?shared[+val.textContent]:val.textContent):'';});
+      return cells;});
+    const names=namesFromRows(rows);if(names.length)return names;
+  }
+  return[];
+}
+async function namesFromFile(file){
+  if(file.size>5e6)throw new Error('That file is over 5 MB. Try one with just the class list.');
+  const buf=await file.arrayBuffer(),b=new Uint8Array(buf);
+  if(b[0]===0x50&&b[1]===0x4b){try{return await readXlsx(buf);}catch(e){throw new Error('We couldn’t read that Excel file. Try copying the names and pasting them here.');}}
+  if(!/\.(csv|txt)$/i.test(file.name))throw new Error('That file type won’t work. In Excel, save it as .xlsx or .csv and try again.');
+  let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(b);}catch(e){text=new TextDecoder('windows-1252').decode(b);}
+  return namesFromRows(parseCSV(text));
+}
+function openListModal(){
+  modal.innerHTML=`
+    <div class="modal-head"><h2 id="modalTitle">Add a list of students</h2><p>Type or paste the names, or upload a spreadsheet.</p></div>
+    <form id="f-list" novalidate>
+      <div class="modal-body">
+        <div class="field"><div class="field-top"><label for="f-names">Names, one per line</label><span class="field-count" id="f-count" role="status">0 names</span></div>
+          <div class="field-area"><textarea id="f-names" rows="8" placeholder=" " autocomplete="off" spellcheck="false" aria-describedby="f-namestip f-listerr f-listnote"></textarea>
+            <div class="area-tip" id="f-namestip">Press ${enterKey()} after each name to add the next one</div></div>
+          <div class="field-error" id="f-listerr" role="alert"></div><div class="field-note" id="f-listnote" role="status"></div></div>
+        <div class="or-divider">or</div>
+        <div class="field"><button type="button" class="btn btn-ghost" id="f-upload" aria-describedby="f-fileerr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload Excel or CSV</button>
+          <div class="field-error" id="f-fileerr" role="alert"></div></div>
+        <input type="file" class="hidden-file" id="f-file" accept=".xlsx,.csv,.txt" tabindex="-1" aria-hidden="true">
+      </div>
+      <div class="modal-foot"><div class="spacer"></div>
+        <button type="button" class="btn btn-ghost" id="f-cancel">Cancel</button>
+        <button class="btn btn-primary" id="f-addall">Add students</button></div>
+    </form>`;
+  const box=$('f-names'),err=$('f-listerr'),fileErr=$('f-fileerr'),file=$('f-file'),close=openModal();
+  const check=()=>{err.textContent=fileErr.textContent='';box.removeAttribute('aria-invalid');
+    const names=linesToNames(box.value),n=names.length,seen=new Set(store.students().map(s=>nameKey(s.name))),same=new Set();
+    names.forEach(x=>{const k=nameKey(x);if(seen.has(k))same.add(x);seen.add(k);});
+    const dup=[...same],more=dup.length-3;
+    $('f-count').textContent=`${n} name${n===1?'':'s'}`;
+    $('f-listnote').textContent=dup.length?`Already in your list or repeated: ${dup.slice(0,3).join(', ')}${more>0?` and ${more} more`:''}. ${dup.length===1?'This name':'These names'} will be added again unless you remove ${dup.length===1?'it':'them'}.`:'';
+    $('f-addall').textContent=n?`Add ${n} student${n===1?'':'s'}`:'Add students';};
+  const append=names=>{box.value=[box.value.trimEnd(),...names].filter(Boolean).join('\n');check();};
+  box.oninput=check;
+  box.onpaste=e=>{const t=e.clipboardData.getData('text/plain');   // several columns copied from a spreadsheet
+    if(t.includes('\t')){const names=namesFromRows(parseCSV(t));if(names.length){e.preventDefault();append(names);}}};
+  $('f-upload').onclick=()=>file.click();
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;fileErr.textContent='';
+    try{const names=await namesFromFile(f);if(!box.isConnected)return;
+      if(names.length){append(names);box.focus();}else fileErr.textContent='We couldn’t find any names in that file.';}
+    catch(e){fileErr.textContent=e.message;}};
+  $('f-list').onsubmit=e=>{e.preventDefault();
+    const added=linesToNames(box.value).map(name=>({id:uid('stu'),name})),n=added.length;
+    if(!n){err.textContent='Add at least one name';box.setAttribute('aria-invalid','true');box.focus();return;}
+    if(!store.addStudents(added))return;
+    renderStudents();close();
+    flash(`${n} student${n===1?'':'s'} added`,{label:'Undo',run(){store.removeStudents(added.map(s=>s.id));renderStudents();flash('Students removed');$('addListBtn').focus();}});};
+  box.focus();
+}
+
+const PAGES={calendar:['calPage','navCal'],subjects:['subjPage','navSubj'],students:['stuPage','navStu']};
 function setPage(p){
   state.page=p;
-  $('calPage').hidden=p!=='calendar';$('subjPage').hidden=p!=='subjects';
-  $('navCal').classList.toggle('active',p==='calendar');$('navSubj').classList.toggle('active',p==='subjects');
-  [['navCal','calendar'],['navSubj','subjects']].forEach(([id,name])=>p===name?$(id).setAttribute('aria-current','page'):$(id).removeAttribute('aria-current'));
-  if(p==='subjects')renderSubjectsGallery();else render();
+  Object.entries(PAGES).forEach(([name,[page,nav]])=>{const on=name===p;
+    $(page).hidden=!on;$(nav).classList.toggle('active',on);
+    on?$(nav).setAttribute('aria-current','page'):$(nav).removeAttribute('aria-current');});
+  if(p==='subjects')renderSubjectsGallery();else if(p==='students')renderStudents();else render();
 }
 function refreshViews(){render();if(state.page==='subjects'){curSubject?renderSubjectDetail(curSubject):renderSubjectsGallery();}}
 
@@ -1313,8 +1646,8 @@ function refreshViews(){render();if(state.page==='subjects'){curSubject?renderSu
 async function exportJSON(){
   const data=JSON.stringify(store.db,null,2);
   const downloads=await(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null));
-  if(downloads){try{await downloads.save({filename:'class-planner-export.json',data});flash('Exported JSON');}catch(e){flash('Export cancelled');}}
-  else{const b=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='class-planner-export.json';a.click();URL.revokeObjectURL(a.href);flash('Exported JSON');}
+  if(downloads){try{await downloads.save({filename:'class-planner-export.json',data});flash('Planner exported');}catch(e){flash('Export cancelled');}}
+  else{const b=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='class-planner-export.json';a.click();URL.revokeObjectURL(a.href);flash('Planner exported');}
 }
 function step(dir){
   if(state.view==='month')state.cursor=new Date(state.cursor.getFullYear(),state.cursor.getMonth()+dir,1);
@@ -1329,6 +1662,8 @@ function boot(){
   store.load();render();
   $('navCal').onclick=()=>setPage('calendar');
   $('navSubj').onclick=()=>setPage('subjects');
+  $('navStu').onclick=()=>setPage('students');
+  $('addStuBtn').onclick=()=>openStudentModal();$('addListBtn').onclick=openListModal;
   $('subjBack').onclick=()=>{const id=curSubject;renderSubjectsGallery();const c=$('subjGrid').querySelector(`[data-id="${id}"]`);if(c)c.focus();};
   $('prevBtn').onclick=()=>step(-1);$('nextBtn').onclick=()=>step(1);
   $('todayBtn').onclick=()=>{state.cursor=new Date();state.day=new Date();render();};
