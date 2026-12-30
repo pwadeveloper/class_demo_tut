@@ -28,6 +28,8 @@ Data persists in the browser's `localStorage` (key `class-planner-v1`). The data
 
 No server required. Your data lives in that browser.
 
+Changing how it looks? Read [DESIGN.md](DESIGN.md) first. It holds the spacing, type, colour and accessibility rules every screen follows.
+
 ---
 
 ## The core lesson: build in small, reviewable steps
